@@ -54,7 +54,6 @@ class CollisionService {
   }
 }
 
-
 export function createCollisionService(params) {
   return new CollisionService(params);
 }
