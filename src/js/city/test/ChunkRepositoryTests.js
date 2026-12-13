@@ -14,44 +14,6 @@ import { ChunkGrid } from "/data/state/ChunkGrid.js";
 
 import { CELL_SIZE, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "../Config.js";
 
-const BRIDGE_POINTS_1 = [
-  {
-    xPos: 10,
-    yPos: 240,
-  },
-  {
-    xPos: 500,
-    yPos: 240,
-  },
-  {
-    xPos: 500,
-    yPos: 260,
-  },
-  {
-    xPos: 10,
-    yPos: 260,
-  },
-];
-
-const RIVER_POINTS = [
-  {
-    xPos: 10,
-    yPos: 10,
-  },
-  {
-    xPos: 500,
-    yPos: 10,
-  },
-  {
-    xPos: 500,
-    yPos: 500,
-  },
-  {
-    xPos: 10,
-    yPos: 500,
-  },
-];
-
 class FakeChunkGrid {
   getCollisionData() {}
 
