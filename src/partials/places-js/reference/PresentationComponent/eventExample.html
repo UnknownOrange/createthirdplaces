@@ -16,54 +16,54 @@
         export class SearchComponent extends PresentationComponent {
           constructor() {
             super();
-          }
-
-          this.setAttribute("search-button-enabled", false);
-
-          const checkboxUpdated = () => {
-            this.setAttribute("search-button-enabled", true);
-          };
-
-          const distanceUpdated = () => {
-            this.setAttribute("search-button-enabled", true);
-          };
-
-          const citiesUpdated = () => {
-            this.setAttribute("search-button-enabled", true);
-          };
-
-          this.setChangeEvents({
-            citiesUpdated: citiesUpdated,
-            checkboxUpdated: checkboxUpdated,
-            distanceUpdated: distanceUpdated,
-          });
-          
-          const searchEvents = () => {
+        
             this.setAttribute("search-button-enabled", false);
 
-            const searchParams = {
-              location: document.getElementById("select-city").value ?? "",
-              days: getDaysOfWeekSelectState("#select-days").join(","),
-              distance: document.getElementById("select-distance").value ?? "",
+            const checkboxUpdated = () => {
+              this.setAttribute("search-button-enabled", true);
             };
-           
-            const baseUrl = window.location.origin.split("?");
-            let updatedUrl = \`\${baseUrl}?\`;
-            updatedUrl += \`location=\${searchParams.location.replaceAll(" ", "_")}&\`;
-            updatedUrl += \`days=\${searchParams.days.replaceAll(" ", "_")}&\`;
-            updatedUrl += \`distance=\${searchParams?.distance?.replaceAll(" ", "_") ?""}\`;
 
-            window.history.replaceState({}, "", updatedUrl);
+            const distanceUpdated = () => {
+              this.setAttribute("search-button-enabled", true);
+            };
 
-            SEARCH_RESULTS_STORE.fetchData({
-              ...searchParams,
-              ...{ apiUrl: searchUrl ?? "" },
+            const citiesUpdated = () => {
+              this.setAttribute("search-button-enabled", true);
+            };
+
+            this.setChangeEvents({
+              citiesUpdated: citiesUpdated,
+              checkboxUpdated: checkboxUpdated,
+              distanceUpdated: distanceUpdated,
+            });
+            
+            const searchEvents = () => {
+              this.setAttribute("search-button-enabled", false);
+
+              const searchParams = {
+                location: document.getElementById("select-city").value ?? "",
+                days: getDaysOfWeekSelectState("#select-days").join(","),
+                distance: document.getElementById("select-distance").value ?? "",
+              };
+             
+              const baseUrl = window.location.origin.split("?");
+              let updatedUrl = \`\${baseUrl}?\`;
+              updatedUrl += \`location=\${searchParams.location.replaceAll(" ", "_")}&\`;
+              updatedUrl += \`days=\${searchParams.days.replaceAll(" ", "_")}&\`;
+              updatedUrl += \`distance=\${searchParams?.distance?.replaceAll(" ", "_") ?""}\`;
+
+              window.history.replaceState({}, "", updatedUrl);
+
+              SEARCH_RESULTS_STORE.fetchData({
+                ...searchParams,
+                ...{ apiUrl: searchUrl ?? "" },
+              });
+            }
+            
+            this.setClickEvents({
+              searchEvents: searchEvents,
             });
           }
-          
-          this.setClickEvents({
-            searchEvents: searchEvents,
-          });
         }
       `;
     }

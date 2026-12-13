@@ -60,8 +60,9 @@ export class ChunkRepositoryTests {
     return "chunk-repository-tests";
   }
 
-  test_hasCollision_twoEntitiesInSamePlace(){
+  testHasCollision_twoEntitiesInSamePlace(){
 
+    console.log("Hi");
 		this.#chunkRepository.updateCollisionMap({
       entityType:"test",
       id:1,

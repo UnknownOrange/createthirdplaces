@@ -3,9 +3,10 @@ import {CustomLoadSignal, DataStore} from '/test/lib/places-js-min.js';
 import {TestStore} from '/test/lib/TestStore.js';
 
 export class TestRunner {
-  
+ 
   static #activeResults = new Map();
   static #activeTestName = "";
+  static #activeTestId = "";
   static #runnerList = [];
 
   #name;
@@ -71,15 +72,25 @@ export class TestRunner {
     const testRunner = new TestRunner(testConfig, tests);
     TestRunner.#runnerList.push(testRunner);
   }
-  
-  
+   
   static runAllTests(){
+
     for(let i=0; i<TestRunner.#runnerList.length;i++){
       TestRunner.#runnerList[i].runAllTests();
     }
   }
 
+  static runSingleTest({runnerName,testId}){
+    for(let i=0;i<TestRunner.#runnerList.length;i++){
+      if(TestRunner.#runnerList[i].getName() === runnerName){
+        TestRunner.#runnerList[i].runSingleTest(testId);
+        return;
+      }
+    }
+  }
+
   static saveResultToTest(result){
+    result.id = TestRunner.#activeTestId;
     TestRunner.#activeResults.set(TestRunner.#activeTestName, result);
   }
 
@@ -87,34 +98,55 @@ export class TestRunner {
     return this.#name;
   }
 
+  #runSingleTestHelper(test){
+    TestRunner.#activeTestName = test.testName;
+    TestRunner.#activeTestId = test.id;
+    if(this.#testConfig.beforeEach){
+      this.#testConfig.beforeEach(); 
+    }
+
+    try {
+      test.testFunction();
+    } catch (e){
+      TestRunner.saveResultToTest({
+        "message":e.message
+      })
+    }
+
+    if(this.#testConfig.afterEach){
+      this.#testConfig.afterEach(); 
+    } 
+  }
+
+  runSingleTest(testId){
+    let testToRun;
+
+    for(let i=0;i<this.#tests.length;i++){
+      if(this.#tests[i].id === testId){
+        this.#runSingleTestHelper(this.#tests[i]);        
+      }
+    }
+
+    const resultArray = [];
+    TestRunner.#activeResults.forEach((value,key)=>{  
+      resultArray.push({...value,id:value.id});
+    });
+
+    this.#resultStore.updateStoreData({"testResults":resultArray});
+    TestRunner.#activeResults = new Map();
+  }
+  
   runAllTests() {
 
     TestRunner.#activeResults = new Map();
     
     for(let i=0;i<this.#tests.length;i++){
-      const test = this.#tests[i];
-      TestRunner.#activeTestName = test.testName;
-
-      if(this.#testConfig.beforeEach){
-        this.#testConfig.beforeEach(); 
-      }
-
-      try {
-        test.testFunction();
-      } catch (e){
-        TestRunner.saveResultToTest({
-          "message":e.message
-        })
-      }
-
-      if(this.#testConfig.afterEach){
-        this.#testConfig.afterEach(); 
-      } 
+      this.#runSingleTestHelper(this.#tests[i])
     }
 
     const resultArray = [];
     TestRunner.#activeResults.forEach((value,key)=>{
-      resultArray.push({...value,id:key});
+      resultArray.push({...value,id:value.id});
     });
 
     this.#resultStore.updateStoreData({"testResults":resultArray});

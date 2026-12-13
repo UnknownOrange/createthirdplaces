@@ -14,9 +14,9 @@
       import {ChunkTests} from '/test/ChunkTests.js';
       import {ChunkRepositoryTests} from '/test/ChunkRepositoryTests.js';
 
-      import {PresentationComponent} from '/test/lib/places-js-min.js'; 
+      import {TestComponent} from '/test/lib/TestComponent.js'; 
 
-      customElements.define('presentation-component',PresentationComponent);
+      customElements.define('test-component',TestComponent);
  
       const tests = [
         new ChunkTests(),
@@ -35,18 +35,21 @@
           testDOM.push(`
             <details open>
               <summary class="test-file-name">${test.constructor.name}</summary>
-              <presentation-component
+              <test-component
                 data-store="${test.getName()}"  
               >
                 <ul data-template="testResults">
                   <li class={isPass}>
+                    <button onClick="{runTest}">
+                      Run test
+                    </button>
                     <span class="test-title">
                         {name}
                     </span>
                     <p>{message}</p>
                   </li>
                 </ul>
-              </presentation-component>
+              </test-component>
             </details>
           `);
         }
