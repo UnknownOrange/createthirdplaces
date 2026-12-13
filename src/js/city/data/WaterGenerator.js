@@ -1,13 +1,10 @@
 import { BACKGROUND_Z_INDEX, CELL_SIZE } from "../Config.js";
 import { BRIDGE_ENTITY, WATER_ENTITY } from "/js/city/data/EntityTypes.js";
-import {CHUNK_REPOSITORY} from "/js/city/data/state/ChunkRepository.js";
 import { NO_MOVE_UPDATER } from "./move/NoMoveUpdater.js";
 
 import { Entity } from "/js/city/data/Entity.js";
 
-import {
-  createCollisionService,
-} from "/js/city/data/service/CollisionService.js";
+import { createCollisionService } from "/js/city/data/service/CollisionService.js";
 import { createDefaultSquareConfig } from "../render/lib/SquareDisplayConfig.js";
 import { createRotatedRectConfig } from "/js/city/render/lib/PolygonDisplayConfig.js";
 import { createLogger } from "../Logger.js";
@@ -48,7 +45,7 @@ const generateBridgeEntity = (config) => {
 	Create river as static 5 by 5 pixel
 	squares representing static entities
 */
-export function createRiver({ mapHeight, mapWidth }) {
+export function createRiver({ chunkRepository, mapHeight, mapWidth }) {
   let bridges = [];
   let riverEntities = [];
   let prevAngles = [];
@@ -136,10 +133,10 @@ export function createRiver({ mapHeight, mapWidth }) {
       displayConfig.zIndex = BACKGROUND_Z_INDEX;
       const riverEntity = new Entity({
         collisionDetector: createCollisionService({
-          entityLocRepository: CHUNK_REPOSITORY,
+          entityLocRepository: chunkRepository,
           config: {
-            radius: RIVER_CELL_SIZE 
-          }
+            radius: RIVER_CELL_SIZE,
+          },
         }),
         displayConfig: displayConfig,
         entityType: WATER_ENTITY,
@@ -153,27 +150,25 @@ export function createRiver({ mapHeight, mapWidth }) {
     xPos += xChange;
     yPos += Y_CHANGE;
 
-
     const collisionDetectorService = createCollisionService({
-      entityLocRepository: CHUNK_REPOSITORY
+      entityLocRepository: chunkRepository,
     });
 
     for (let i = 0; i < bridges.length; i++) {
-
       collisionDetectorService.updateCollisionMapForPolygon({
         id: bridges[i].bridgeData.getId(),
         entityType: BRIDGE_ENTITY,
         points: bridges[i].bridgeData.getBoundingPolygon(),
-        validDirections:[
-            bridges[i].bridgeAngle,
-            bridges[i].bridgeAngle + Math.PI,
-          ]
+        validDirections: [
+          bridges[i].bridgeAngle,
+          bridges[i].bridgeAngle + Math.PI,
+        ],
       });
     }
 
     collisionDetectorService.disableCollisionsForEntityType({
       disablingType: BRIDGE_ENTITY,
-      typeToDisable: WATER_ENTITY
+      typeToDisable: WATER_ENTITY,
     });
   }
 

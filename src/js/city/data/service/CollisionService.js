@@ -3,7 +3,6 @@ import { CELL_SIZE, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "/js/city/Config.js";
 const DEFAULT_RANDOM_MAX = 5;
 
 class CollisionService {
-  
   #config;
   #entityLocRepository;
 
@@ -30,30 +29,39 @@ class CollisionService {
     }
   }
 
-  getCollisionData({ id,xPos, yPos}) {
+  getCollisionData({ id, xPos, yPos }) {
     const radius = this.#config.radius;
-    return this.#entityLocRepository.getCollisionData({xPos,yPos,id,radius});
+    return this.#entityLocRepository.getCollisionData({
+      xPos,
+      yPos,
+      id,
+      radius,
+    });
   }
 
-  updateCollisionMap({ id, entityType, xPos, yPos}) {
+  updateCollisionMap({ id, entityType, xPos, yPos }) {
     const radius = this.#config.radius;
     if (!id && id !== 0) {
       throw new Error("Invalid id ${id} for collision map");
     }
 
-    return this.#entityLocRepository.updateCollisionMap({entityType,id,radius,xPos,yPos});
+    return this.#entityLocRepository.updateCollisionMap({
+      entityType,
+      id,
+      radius,
+      xPos,
+      yPos,
+    });
   }
 
-  
-  updateCollisionMapForPolygon(params){
-    return this.#entityLocRepository.updateCollisionMapForPolygon(params)
+  updateCollisionMapForPolygon(params) {
+    return this.#entityLocRepository.updateCollisionMapForPolygon(params);
   }
 
   disableCollisionsForEntityType(config) {
-    this.#entityLocRepository.disableCollisionsForEntityType(config)
+    this.#entityLocRepository.disableCollisionsForEntityType(config);
   }
 }
-
 
 export function createCollisionService(params) {
   return new CollisionService(params);

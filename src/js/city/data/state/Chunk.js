@@ -1,21 +1,19 @@
 export class Chunk {
-
   #collisionMap;
 
-  constructor(){
+  constructor() {
     this.#collisionMap = new Map();
   }
 
-  addEntity(id,config){
+  addEntity(id, config) {
     this.#collisionMap.set(id, config);
   }
 
-  getCollisionData({disabledCollisions,id,radius,xPos,yPos}){
-
+  getCollisionData({ disabledCollisions, id, radius, xPos, yPos }) {
     const collisionData = {
       canMove: true,
       hasCollision: false,
-			passableTypes: new Set()
+      passableTypes: new Set(),
     };
 
     const collidedTypes = new Set();
@@ -25,109 +23,108 @@ export class Chunk {
 
     this.#collisionMap.forEach((value, key) => {
       if (key !== id) {
-
         let ignoreCollision = false;
-   
+
         //Potential collision is with a circle.
-        if(value.radius){
-     
+        if (value.radius) {
           const xDist = value.xPos - xPos;
           const yDist = value.yPos - yPos;
-          const distance = Math.hypot(xDist,yDist);
-				
-          if(distance < radius + value.radius){
+          const distance = Math.hypot(xDist, yDist);
+
+          if (distance < radius + value.radius) {
             collidedTypes.add(value.entityType);
             collisionData.hasCollision = true;
 
-            if(!collisionVectors.has(value.entityType)){
-              collisionVectors.set(value.entityType,[]);
+            if (!collisionVectors.has(value.entityType)) {
+              collisionVectors.set(value.entityType, []);
             }
 
             collisionVectors.get(value.entityType).push({
-              xDist:xDist,
-              yDist:yDist,
-              distance:distance,
-              radius:value.radius
+              xDist: xDist,
+              yDist: yDist,
+              distance: distance,
+              radius: value.radius,
             });
-          } 
-        } else if(value.points){ 
+          }
+        } else if (value.points) {
+          //Potential collision is with a polygon
+          let containsData = this.#polygonContains(
+            value.points,
+            radius,
+            xPos,
+            yPos,
+          );
 
-          //Potential collision is with a polygon 
-          let containsData = this.#polygonContains(value.points,radius,xPos,yPos);
-
-          if(!containsData.edgeCollision){  
+          if (!containsData.edgeCollision) {
             insidePolygons.add(value.entityType);
-					}
-          if(containsData.contains){
-
-            insidePolygons.add(value.entityType);
+          }
+          if (containsData.contains) {
             collisionData.hasCollision = true;
-            collidedTypes.add(value.entityType);  
+            collidedTypes.add(value.entityType);
           }
         } else {
           console.error("Invalid collision");
-        }        
-      } 
+        }
+      }
     });
 
-		if(collidedTypes.has("water")&&collidedTypes.has("bridge")){
-			console.log(collidedTypes);
-		}
-    disabledCollisions.forEach((value,key)=>{
-			value.forEach((entityType)=>{
-				if(collidedTypes.has(entityType) && collidedTypes.has(key) && insidePolygons.has(key)){
-					collidedTypes.delete(entityType);
-					collisionData.passableTypes.add(entityType);
-		
-					collisionData.hasDeleted = true;
-					collisionData.deletedType = entityType;
-				}
-			});
-    
+    disabledCollisions.forEach((value, key) => {
+      value.forEach((entityType) => {
+        if (
+          collidedTypes.has(entityType) &&
+          collidedTypes.has(key) &&
+          insidePolygons.has(key)
+        ) {
+          collisionData.passableTypes.add(entityType);
+          collisionData.hasDeleted = true;
+          collisionData.deletedType = entityType;
+          collidedTypes.delete(entityType);
+        }
+      });
     });
-    disabledCollisions.forEach((value,key)=>{
+
+    disabledCollisions.forEach((value, key) => {
       collidedTypes.delete(key);
-			collisionData.passableTypes.add(key);
+      collisionData.passableTypes.add(key);
       collisionVectors.delete(key);
-
-			collisionData.hasDeleted = true;
+      collisionData.hasDeleted = true;
     });
-		
-		collisionData.collidedTypes = collidedTypes;
 
-    if(collidedTypes.size > 0) {
+    collisionData.collidedTypes = collidedTypes;
+
+    if (collidedTypes.size > 0) {
       collisionData.canMove = false;
-			collisionData.impassableTypes = collidedTypes;
+      collisionData.impassableTypes = collidedTypes;
       collisionData.repelVector = this.#getRepelVector(collisionVectors);
     }
 
     return collisionData;
   }
 
-  #getRepelVector(collisionVectors){
+  #getRepelVector(collisionVectors) {
     let repelForceX = 0;
     let repelForceY = 0;
 
-    collisionVectors.forEach((data)=>{
-      for(let i=0;i<data.length;i++){
-        const force = data[i].radius/data[i].distance;
-        repelForceX = repelForceX - data[i].xDist*force;
-        repelForceY = repelForceY - data[i].yDist*force;
+    collisionVectors.forEach((data) => {
+      for (let i = 0; i < data.length; i++) {
+        const force = data[i].radius / data[i].distance;
+        repelForceX = repelForceX - data[i].xDist * force;
+        repelForceY = repelForceY - data[i].yDist * force;
       }
     });
 
     //Add a random factor
-    repelForceX += (Math.random())-0.5;
-    repelForceY += (Math.random())-0.5;
-    return{repelForceX,repelForceY};
+    repelForceX += Math.random() - 0.5;
+    repelForceY += Math.random() - 0.5;
+    return { repelForceX, repelForceY };
   }
 
   //Return function to check if a polygon contains a point using
   //Jordan curve theorem.
-  #polygonContains(points,radius,xPos,yPos) {
-
+  #polygonContains(points, radius, xPos, yPos) {
     let edgeCollision = false;
     let intersections = 0;
+
     for (let i = 0; i < points.length; i++) {
       const curPoint = points[i];
       const nextPoint = points[(i + 1) % points.length];
@@ -142,26 +139,32 @@ export class Chunk {
         const intersectX = curPoint.xPos + intersectYDist * xSlope;
         const intersectXDist = intersectX - xPos;
 
-        const angle = Math.atan(intersectYDist/intersectXDist);
-        const lineDist = intersectXDist*Math.sin(angle); 
+        const angle = Math.atan(intersectYDist / intersectXDist);
+        const lineDist = intersectXDist * Math.sin(angle);
 
-        if(Math.abs(lineDist)<=radius){
+        if (Math.abs(lineDist) <= radius) {
           edgeCollision = true;
         }
 
-        if (intersectX > xPos) { 
-            intersections++;      
+        if (intersectX > xPos) {
+          intersections++;
         }
       }
     }
 
     return {
       contains: intersections % 2 === 1,
-      edgeCollision: edgeCollision
-    }
+      edgeCollision: edgeCollision,
+    };
   }
 
-  removeFromChunk(id){
+  removeFromChunk(id) {
     this.#collisionMap.delete(id);
+  }
+}
+
+export class ChunkFactory {
+  createChunk() {
+    return new Chunk();
   }
 }
