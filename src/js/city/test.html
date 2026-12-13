@@ -4,31 +4,22 @@
 -->
 <html>
   <head>
-    <link  
-      rel="stylesheet"
-      href="test/index.css"
-    />
+    <link rel="stylesheet" href="test/index.css" />
     <script type="module">
+      import { TestRunner } from "/test/lib/TestRunner.js";
+      import { ChunkTests } from "/test/ChunkTests.js";
+      import { ChunkRepositoryTests } from "/test/ChunkRepositoryTests.js";
 
-      import  {TestRunner} from '/test/lib/TestRunner.js';
-      import {ChunkTests} from '/test/ChunkTests.js';
-      import {ChunkRepositoryTests} from '/test/ChunkRepositoryTests.js';
+      import { TestComponent } from "/test/lib/TestComponent.js";
 
-      import {TestComponent} from '/test/lib/TestComponent.js'; 
+      customElements.define("test-component", TestComponent);
 
-      customElements.define('test-component',TestComponent);
- 
-      const tests = [
-        new ChunkTests(),
-        new ChunkRepositoryTests()
-      ];
-      
-      window.addEventListener("load",()=>{
+      const tests = [new ChunkTests(), new ChunkRepositoryTests()];
 
+      window.addEventListener("load", () => {
         const testDOM = [];
 
-        for(let i=0; i<tests.length;i++){
-
+        for (let i = 0; i < tests.length; i++) {
           const test = tests[i];
           TestRunner.createRunnerWithTests(test);
 
@@ -53,23 +44,17 @@
             </details>
           `);
         }
-        document.getElementById("test-results")
-          .innerHTML = testDOM.join("\n");
+        document.getElementById("test-results").innerHTML = testDOM.join("\n");
 
-        document.getElementById("run-all")
-          .addEventListener("click",()=>{
-            TestRunner.runAllTests(); 
+        document.getElementById("run-all").addEventListener("click", () => {
+          TestRunner.runAllTests();
         });
       });
-      
     </script>
   </head>
   <body>
     <h1>Unit tests</h1>
     <button id="run-all">Run all tests</button>
-    <div id="test-results">
-
-    </div>
+    <div id="test-results"></div>
   </body>
 </html>
-

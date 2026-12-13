@@ -1,7 +1,12 @@
-import { CANVAS_ID,CELL_SIZE, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "./Config.js";
-import {createChunkRepository} from "/js/city/data/state/ChunkRepository.js";
-import {ChunkFactory} from "/js/city/data/state/Chunk.js"
-import {ChunkGrid} from "/js/city/data/state/ChunkGrid.js"
+import {
+  CANVAS_ID,
+  CELL_SIZE,
+  DISPLAY_HEIGHT,
+  DISPLAY_WIDTH,
+} from "./Config.js";
+import { createChunkRepository } from "/js/city/data/state/ChunkRepository.js";
+import { ChunkFactory } from "/js/city/data/state/Chunk.js";
+import { ChunkGrid } from "/js/city/data/state/ChunkGrid.js";
 import { NO_MOVE_UPDATER } from "/js/city/data/move/NoMoveUpdater.js";
 import { PLACE_STORE, PLACE_UPDATER } from "/js/city/PlaceUpdater.js";
 import { PERSON_ENTITY } from "/js/city/data/EntityTypes.js";
@@ -18,13 +23,12 @@ import { init } from "/js/city/render/lib/CanvasRender.js";
 let entities = [];
 
 export function startSimulation() {
-
   const chunkGrid = new ChunkGrid({
     cellSize: CELL_SIZE,
     chunkFactory: new ChunkFactory(),
     displayHeight: DISPLAY_HEIGHT,
-    displayWidth: DISPLAY_WIDTH
-  })
+    displayWidth: DISPLAY_WIDTH,
+  });
 
   const CHUNK_REPOSITORY = createChunkRepository(chunkGrid);
 
@@ -35,12 +39,12 @@ export function startSimulation() {
       mapWidth: DISPLAY_WIDTH,
     }),
   );
- 
-  const spawnCollisionDetector = createCollisionService({ 
+
+  const spawnCollisionDetector = createCollisionService({
     entityLocRepository: CHUNK_REPOSITORY,
-    config:{
-      radius: 3 
-    }
+    config: {
+      radius: 3,
+    },
   });
 
   for (let i = 0; i < 500; i++) {
@@ -67,7 +71,7 @@ export function startSimulation() {
       new Entity({
         collisionDetector: createCollisionService({
           entityLocRepository: CHUNK_REPOSITORY,
-          config:{ radius: 4 }
+          config: { radius: 4 },
         }),
         displayConfig: config,
         entityType: PERSON_ENTITY,

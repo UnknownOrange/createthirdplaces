@@ -15,7 +15,13 @@ export function drawPolygon({ xPos, yPos, displayConfig, id, ctx }) {
 
 //Create a rotated rectange with angle specified in
 //radians.
-export function createRotatedRectConfig({ angle, length, width,centerX,centerY }) {
+export function createRotatedRectConfig({
+  angle,
+  length,
+  width,
+  centerX,
+  centerY,
+}) {
   const config = {
     color: "#000000",
     shapeType: "polygon",
@@ -41,8 +47,8 @@ export function createRotatedRectConfig({ angle, length, width,centerX,centerY }
     const updatedTan = Math.tan(updatedAngle);
 
     rotated.push({
-      xPos: Math.floor((bridgeWidth / 2) * Math.cos(updatedAngle))+offsetX,
-      yPos: Math.floor((bridgeWidth / 2) * Math.sin(updatedAngle))+offsetY,
+      xPos: Math.floor((bridgeWidth / 2) * Math.cos(updatedAngle)) + offsetX,
+      yPos: Math.floor((bridgeWidth / 2) * Math.sin(updatedAngle)) + offsetY,
     });
   }
 

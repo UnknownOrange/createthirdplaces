@@ -1,5 +1,4 @@
-
-import {Chunk} from "./Chunk.js";
+import { Chunk } from "./Chunk.js";
 
 /*Partition the map into chunks. Each chunk shouold reperesent a distinct
 region. Logic in this class shoulo be independent of how the chunks are created.
@@ -8,93 +7,92 @@ into chunks
 */
 
 class ChunkRepository {
- 
-  #chunkData
+  #chunkData;
   #disabledCollisions;
 
-  constructor(chunkData){
-    this.#chunkData = chunkData;  
+  constructor(chunkData) {
+    this.#chunkData = chunkData;
     this.#disabledCollisions = new Map();
   }
 
-  getCollisionMapSize(){
+  getCollisionMapSize() {
     return this.#chunkData.getCollisionMapSize();
   }
 
   getCollisionData(params) {
-
     const collisionData = {
       canMove: true,
       hasCollision: false,
-      repelVector:{
-        repelForceX:0,
-        repelForceY:0,
-        isEnabled: false
-      }
+      repelVector: {
+        repelForceX: 0,
+        repelForceY: 0,
+        isEnabled: false,
+      },
     };
 
     const chunkCollisionData = this.#chunkData.getCollisionData({
-      disabledCollisions:this.#disabledCollisions,
-      id:params.id,
-      radius:params.radius,
-      xPos:params.xPos,
-      yPos:params.yPos
-    })
+      disabledCollisions: this.#disabledCollisions,
+      id: params.id,
+      radius: params.radius,
+      xPos: params.xPos,
+      yPos: params.yPos,
+    });
 
     //Movement through these types should be automatically allowed.
     let passableTypes = new Set();
 
-    for(let i=0; i<chunkCollisionData.length;i++){
+    for (let i = 0; i < chunkCollisionData.length; i++) {
       const passable = chunkCollisionData[i].passableTypes;
 
-      if(passable){
+      if (passable) {
         passableTypes = passableTypes.union(passable);
       }
     }
 
-    for(let i=0;i<chunkCollisionData.length; i++){
-
+    for (let i = 0; i < chunkCollisionData.length; i++) {
       let chunkMoveEnabled = chunkCollisionData[i].canMove;
 
-      if(chunkCollisionData[i].impassableTypes){
-        if(chunkCollisionData[i].impassableTypes.difference(passableTypes).size === 0){
+      if (chunkCollisionData[i].impassableTypes) {
+        if (
+          chunkCollisionData[i].impassableTypes.difference(passableTypes)
+            .size === 0
+        ) {
           chunkMoveEnabled = true;
         }
       }
 
       collisionData.canMove = chunkMoveEnabled && collisionData.canMove;
-      collisionData.hasCollision = chunkCollisionData[i].hasCollision || collisionData.hasCollision;
+      collisionData.hasCollision =
+        chunkCollisionData[i].hasCollision || collisionData.hasCollision;
 
       const repelVector = chunkCollisionData[i].repelVector;
-      if(repelVector){
-        collisionData.repelVector.repelForceX+=repelVector.repelForceX;
-        collisionData.repelVector.repelForceY+=repelVector.repelForceY;
+      if (repelVector) {
+        collisionData.repelVector.repelForceX += repelVector.repelForceX;
+        collisionData.repelVector.repelForceY += repelVector.repelForceY;
         collisionData.repelVector.isEnabled = true;
-      }			
+      }
     }
 
     return collisionData;
   }
 
   updateCollisionMap(params) {
-    this.#chunkData.updateCollisionMap(params)
+    this.#chunkData.updateCollisionMap(params);
   }
- 
-  updateCollisionMapForPolygon(params){ 
+
+  updateCollisionMapForPolygon(params) {
     return this.#chunkData.updateCollisionMapForPolygon(params);
   }
 
-	//TODO: Check for duplicates.
-  disableCollisionsForEntityType({disablingType,typeToDisable}){
-		if(!this.#disabledCollisions.has(disablingType)){
-			this.#disabledCollisions.set(disablingType,[]);
-		}
-		this.#disabledCollisions.get(disablingType).push(typeToDisable);
+  //TODO: Check for duplicates.
+  disableCollisionsForEntityType({ disablingType, typeToDisable }) {
+    if (!this.#disabledCollisions.has(disablingType)) {
+      this.#disabledCollisions.set(disablingType, []);
+    }
+    this.#disabledCollisions.get(disablingType).push(typeToDisable);
   }
-
 }
 
-export function createChunkRepository(chunkFactory){
+export function createChunkRepository(chunkFactory) {
   return new ChunkRepository(chunkFactory);
 }
-

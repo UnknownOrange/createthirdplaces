@@ -1,9 +1,8 @@
-import {CustomLoadSignal, DataStore} from '/test/lib/places-js-min.js';
+import { CustomLoadSignal, DataStore } from "/test/lib/places-js-min.js";
 
-import {TestStore} from '/test/lib/TestStore.js';
+import { TestStore } from "/test/lib/TestStore.js";
 
 export class TestRunner {
- 
   static #activeResults = new Map();
   static #activeTestName = "";
   static #activeTestId = "";
@@ -13,83 +12,75 @@ export class TestRunner {
   #resultStore;
   #testConfig;
   #tests;
- 
-  constructor(testConfig, tests) {
 
+  constructor(testConfig, tests) {
     this.#name = testConfig.getName();
     this.#resultStore = TestStore.createStore(this);
     this.#testConfig = testConfig;
     this.#tests = tests;
   }
 
-  static #convertTestFunctionNameForDisplay(name){
-    const split = name.split("test")[1].split('');
-    
+  static #convertTestFunctionNameForDisplay(name) {
+    const split = name.split("test")[1].split("");
+
     const charData = [];
 
     charData.push(split[0].toUpperCase());
-    for(let i=1;i<split.length;i++){
-
-      if(split[i] === "_"){
+    for (let i = 1; i < split.length; i++) {
+      if (split[i] === "_") {
         charData.push(": ");
       } else {
-        if(split[i].toUpperCase() === split[i]){
+        if (split[i].toUpperCase() === split[i]) {
           charData.push(" ");
           charData.push(split[i]);
-        }
-        else if(i>0 && split[i-1] === "_") {
+        } else if (i > 0 && split[i - 1] === "_") {
           charData.push(split[i].toUpperCase());
-        }
-        else{
+        } else {
           charData.push(split[i]);
         }
-
       }
-      
     }
     return charData.join("");
   }
 
-  static createRunnerWithTests(testConfig){
-
+  static createRunnerWithTests(testConfig) {
     const tests = [];
-    
-    const testNames = Object
-      .getOwnPropertyNames(Object.getPrototypeOf(testConfig))
-      .filter((name)=>{
-        const field = testConfig[name];
-        return (typeof field === "function") && field.name.startsWith("test")
-      });
 
-    for(let i=0; i< testNames.length; i++){
+    const testNames = Object.getOwnPropertyNames(
+      Object.getPrototypeOf(testConfig),
+    ).filter((name) => {
+      const field = testConfig[name];
+      return typeof field === "function" && field.name.startsWith("test");
+    });
+
+    for (let i = 0; i < testNames.length; i++) {
       tests.push({
-        "id": testNames[i],
-        "testName":TestRunner.#convertTestFunctionNameForDisplay(testNames[i]),
-        "testFunction":testConfig[testNames[i]].bind(testConfig)
+        id: testNames[i],
+        testName: TestRunner.#convertTestFunctionNameForDisplay(testNames[i]),
+        testFunction: testConfig[testNames[i]].bind(testConfig),
       });
     }
 
     const testRunner = new TestRunner(testConfig, tests);
     TestRunner.#runnerList.push(testRunner);
   }
-   
-  static runAllTests(){
 
-    for(let i=0; i<TestRunner.#runnerList.length;i++){
+  static runAllTests() {
+    for (let i = 0; i < TestRunner.#runnerList.length; i++) {
       TestRunner.#runnerList[i].runAllTests();
     }
   }
 
-  static runSingleTest({runnerName,testId}){
-    for(let i=0;i<TestRunner.#runnerList.length;i++){
-      if(TestRunner.#runnerList[i].getName() === runnerName){
+  static runSingleTest({ runnerName, testId }) {
+    for (let i = 0; i < TestRunner.#runnerList.length; i++) {
+      if (TestRunner.#runnerList[i].getName() === runnerName) {
         TestRunner.#runnerList[i].runSingleTest(testId);
         return;
       }
     }
   }
 
-  static saveResultToTest(result){
+  static saveResultToTest(result) {
     result.id = TestRunner.#activeTestId;
     TestRunner.#activeResults.set(TestRunner.#activeTestName, result);
   }
@@ -98,140 +89,134 @@ export class TestRunner {
     return this.#name;
   }
 
-  #runSingleTestHelper(test){
+  #runSingleTestHelper(test) {
     TestRunner.#activeTestName = test.testName;
     TestRunner.#activeTestId = test.id;
-    if(this.#testConfig.beforeEach){
-      this.#testConfig.beforeEach(); 
+    if (this.#testConfig.beforeEach) {
+      this.#testConfig.beforeEach();
     }
 
     try {
       test.testFunction();
-    } catch (e){
+    } catch (e) {
       TestRunner.saveResultToTest({
-        "message":e.message
-      })
+        message: e.message,
+      });
     }
 
-    if(this.#testConfig.afterEach){
-      this.#testConfig.afterEach(); 
-    } 
+    if (this.#testConfig.afterEach) {
+      this.#testConfig.afterEach();
+    }
   }
 
-  runSingleTest(testId){
+  runSingleTest(testId) {
     let testToRun;
 
-    for(let i=0;i<this.#tests.length;i++){
-      if(this.#tests[i].id === testId){
-        this.#runSingleTestHelper(this.#tests[i]);        
+    for (let i = 0; i < this.#tests.length; i++) {
+      if (this.#tests[i].id === testId) {
+        this.#runSingleTestHelper(this.#tests[i]);
       }
     }
 
     const resultArray = [];
-    TestRunner.#activeResults.forEach((value,key)=>{  
-      resultArray.push({...value,id:value.id});
+    TestRunner.#activeResults.forEach((value, key) => {
+      resultArray.push({ ...value, id: value.id });
     });
 
-    this.#resultStore.updateStoreData({"testResults":resultArray});
+    this.#resultStore.updateStoreData({ testResults: resultArray });
     TestRunner.#activeResults = new Map();
   }
-  
-  runAllTests() {
 
+  runAllTests() {
     TestRunner.#activeResults = new Map();
-    
-    for(let i=0;i<this.#tests.length;i++){
-      this.#runSingleTestHelper(this.#tests[i])
+
+    for (let i = 0; i < this.#tests.length; i++) {
+      this.#runSingleTestHelper(this.#tests[i]);
     }
 
     const resultArray = [];
-    TestRunner.#activeResults.forEach((value,key)=>{
-      resultArray.push({...value,id:value.id});
+    TestRunner.#activeResults.forEach((value, key) => {
+      resultArray.push({ ...value, id: value.id });
     });
 
-    this.#resultStore.updateStoreData({"testResults":resultArray});
+    this.#resultStore.updateStoreData({ testResults: resultArray });
     TestRunner.#activeResults = new Map();
   }
 }
 
-export function assertResult(result){
+export function assertResult(result) {
   TestRunner.saveResultToTest(result);
 }
 
-export function assertTrue(result, message){
-
-  if(result){
+export function assertTrue(result, message) {
+  if (result) {
     TestRunner.saveResultToTest({
-      isPass:result
-    })
+      isPass: result,
+    });
   } else {
-  
     throw new Error(message ?? "Not true");
   }
-
 }
 
-export function assertEquals(first, second, message){
-  if(first === second){
+export function assertEquals(first, second, message) {
+  if (first === second) {
     TestRunner.saveResultToTest({
-      isPass: true
+      isPass: true,
     });
   } else {
     throw new Error(message ?? `${first}\n${second}`);
   }
 }
 
-
-export function createMock(classRef){
+export function createMock(classRef) {
   const mock = new Object();
 
   const propNames = Object.getOwnPropertyNames(classRef.prototype);
-  
-  for(let i=0; i<propNames.length;i++){
-    const func = function(){return null};
-    const name = propNames[i]
+
+  for (let i = 0; i < propNames.length; i++) {
+    const func = function () {
+      return null;
+    };
+    const name = propNames[i];
     mock[name] = func;
   }
   return mock;
 }
 
-export function observeCalls(testObject){
+export function observeCalls(testObject) {
+  let functionNames = [];
 
-    let functionNames = [];
-
-    if(testObject.prototype){
-      functionNames = Object
-        .getOwnPropertyNames(Object.getPrototypeOf(testObject))
-        .filter((name)=>{
-          const field = testObject[name];
-          return (typeof field === "function")
-        });
-    } else {
-      const props = Object.keys(testObject);
-      for(let i=0; i<props.length; i++){
-        functionNames.push(props[i]);
-      }
-    }
-
-    testObject.observedCalls = new Map();
-
-    testObject.getLastCallParams = (functionName) => {
-      const params = testObject.observedCalls.get(functionName);
-      return params[params.length - 1];
-    }
-
-    for(let i =0; i<functionNames.length; i++){
-
-      const name = functionNames[i];
-      const copyName = `${name}_a`;
-
-      testObject.observedCalls.set(name,[]);
-      
-      testObject[copyName] = testObject[name];
-      testObject[name] = (data)=>{
-        testObject.observedCalls.get(name).push(data);
-        testObject[copyName](data);
-      }
+  if (testObject.prototype) {
+    functionNames = Object.getOwnPropertyNames(
+      Object.getPrototypeOf(testObject),
+    ).filter((name) => {
+      const field = testObject[name];
+      return typeof field === "function";
+    });
+  } else {
+    const props = Object.keys(testObject);
+    for (let i = 0; i < props.length; i++) {
+      functionNames.push(props[i]);
     }
   }
 
+  testObject.observedCalls = new Map();
+
+  testObject.getLastCallParams = (functionName) => {
+    const params = testObject.observedCalls.get(functionName);
+    return params[params.length - 1];
+  };
+
+  for (let i = 0; i < functionNames.length; i++) {
+    const name = functionNames[i];
+    const copyName = `${name}_a`;
+
+    testObject.observedCalls.set(name, []);
+
+    testObject[copyName] = testObject[name];
+    testObject[name] = (data) => {
+      testObject.observedCalls.get(name).push(data);
+      testObject[copyName](data);
+    };
+  }
+}

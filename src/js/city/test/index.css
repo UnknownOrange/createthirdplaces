@@ -1,18 +1,18 @@
 li h2 {
-  display:inline-block;
+  display: inline-block;
 }
 
 .success::before {
-  content:"Pass: ";
-  color: green;  
+  content: "Pass: ";
+  color: green;
   font-weight: 600;
 }
 
 .fail::before {
-  content:"Fail: ";
-  color: red;  
+  content: "Fail: ";
+  color: red;
   font-weight: 600;
-  font-size:2rem;
+  font-size: 2rem;
 }
 
 .test-file-name {

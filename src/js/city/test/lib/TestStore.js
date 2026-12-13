@@ -1,37 +1,38 @@
-import {CustomLoadSignal, DataStore, ListUpdater} from '/test/lib/places-js-min.js';
+import {
+  CustomLoadSignal,
+  DataStore,
+  ListUpdater,
+} from "/test/lib/places-js-min.js";
 
 export class TestStore extends DataStore {
-
   static createStore(testRunner) {
-
     const presentationSignals = {
-      testResults:{
+      testResults: {
         update: {
           message: (testData) => {
-            if(testData.message){
+            if (testData.message) {
               return testData.message;
             }
             return "";
           },
-          isPass: (testData)=>{
-            return testData.isPass ? "success" : "fail"
+          isPass: (testData) => {
+            return testData.isPass ? "success" : "fail";
           },
-          name: (testData)=>{
+          name: (testData) => {
             return testData.id;
-          }
-        }
-      }
-    }
+          },
+        },
+      },
+    };
 
     const loadFunction = () => {
       return testRunner.runTests();
-    }
+    };
 
     return new TestStore(
-      new CustomLoadSignal(loadFunction), 
+      new CustomLoadSignal(loadFunction),
       testRunner.getName(),
-      new ListUpdater(presentationSignals)
+      new ListUpdater(presentationSignals),
     );
   }
-
 }
