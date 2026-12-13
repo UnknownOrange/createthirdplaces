@@ -21,7 +21,7 @@ class ChunkRepository {
     return this.#chunkData.getCollisionMapSize();
   }
 
-  getCollisionData({ id, radius, xPos, yPos}) {
+  getCollisionData(params) {
 
     const collisionData = {
       canMove: true,
@@ -35,24 +35,44 @@ class ChunkRepository {
 
     const chunkCollisionData = this.#chunkData.getCollisionData({
       disabledCollisions:this.#disabledCollisions,
-      id:id,
-      radius:radius,
-      xPos:xPos,
-      yPos:yPos
+      id:params.id,
+      radius:params.radius,
+      xPos:params.xPos,
+      yPos:params.yPos
     })
 
+    //Movement through these types should be automatically allowed.
+    let passableTypes = new Set();
+
     for(let i=0; i<chunkCollisionData.length;i++){
-      
-      collisionData.canMove = chunkCollisionData.canMove && collisionData.canMove;
-      collisionData.hasCollision = chunkCollisionData.hasCollision || collisionData.hasCollision;
-	
-      const repelVector = chunkCollisionData.repelVector;
+      const passable = chunkCollisionData[i].passableTypes;
+
+      if(passable){
+        passableTypes = passableTypes.union(passable);
+      }
+    }
+
+    for(let i=0;i<chunkCollisionData.length; i++){
+
+      let chunkMoveEnabled = chunkCollisionData[i].canMove;
+
+      if(chunkCollisionData[i].impassableTypes){
+        if(chunkCollisionData[i].impassableTypes.difference(passableTypes).size === 0){
+          chunkMoveEnabled = true;
+        }
+      }
+
+      collisionData.canMove = chunkMoveEnabled && collisionData.canMove;
+      collisionData.hasCollision = chunkCollisionData[i].hasCollision || collisionData.hasCollision;
+
+      const repelVector = chunkCollisionData[i].repelVector;
       if(repelVector){
         collisionData.repelVector.repelForceX+=repelVector.repelForceX;
         collisionData.repelVector.repelForceY+=repelVector.repelForceY;
         collisionData.repelVector.isEnabled = true;
       }			
     }
+
     return collisionData;
   }
 

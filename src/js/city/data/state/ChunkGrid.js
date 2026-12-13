@@ -1,4 +1,3 @@
-
 export class ChunkGrid {
 
   #cellSize;
@@ -79,6 +78,8 @@ export class ChunkGrid {
           xPos:xPos,
           yPos:yPos
         })
+
+        collisionData.push(chunkCollisionData);
       }
     }
     return collisionData;
