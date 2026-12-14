@@ -9,7 +9,7 @@ export class Chunk {
     this.#collisionMap.set(id, config);
   }
 
-  getCollisionData({ disabledCollisions, id, radius, xPos, yPos }) {
+  getCollisionData({ currentData, disabledCollisions, id, radius, xPos, yPos }) {
     const collisionData = {
       canMove: true,
       hasCollision: false,
@@ -39,12 +39,22 @@ export class Chunk {
               collisionVectors.set(value.entityType, []);
             }
 
-            collisionVectors.get(value.entityType).push({
-              xDist: xDist,
-              yDist: yDist,
-              distance: distance,
-              radius: value.radius,
-            });
+
+						if(currentData){
+							const repelDistX = value.xPos - currentData.xPos;
+							const repelDistY = value.yPos - currentData.yPos;
+							const repelDist = Math.hypot(
+								repelDistX,
+								repelDistY
+							);
+
+							collisionVectors.get(value.entityType).push({
+								xDist: repelDistX,
+								yDist: repelDistY,
+								distance: repelDist,
+								radius: value.radius,
+							});
+						}
           }
         } else if (value.points) {
           //Potential collision is with a polygon
@@ -113,9 +123,6 @@ export class Chunk {
       }
     });
 
-    //Add a random factor
-    repelForceX += Math.random() - 0.5;
-    repelForceY += Math.random() - 0.5;
     return { repelForceX, repelForceY };
   }
 

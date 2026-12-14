@@ -31,11 +31,11 @@
               >
                 <ul data-template="testResults">
                   <li class={isPass}>
-                    <button onClick="{runTest}">
+                    <button class="btn-test-run"  onClick="{runTest}">
                       Run test
                     </button>
                     <span class="test-title">
-                        {name}
+                        {testDisplayName}
                     </span>
                     <p>{message}</p>
                   </li>

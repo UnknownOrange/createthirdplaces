@@ -1,9 +1,8 @@
 import {
   assertEquals,
+	assertObjectHasFields,
   assertResult,
   assertTrue,
-  createMock,
-  observeCalls,
   TestRunner,
 } from "/test/lib/TestRunner.js";
 
@@ -63,7 +62,7 @@ export class ChunkTests {
     return "chunk-tests";
   }
 
-  testTwoCircularEntities_sameLocationMove_hasCollision() {
+  testTwoCircularEntities_sameLocationMove_hasCollision_noCurrentLocation() {
     this.#chunk.addEntity(1, {
       radius: 5,
       xPos: 20,
@@ -77,7 +76,7 @@ export class ChunkTests {
     });
 
     const collisionData = this.#chunk.getCollisionData({
-      disabledCollisions: new Map(),
+			disabledCollisions: new Map(),
       id: 2,
       radius: 5,
       xPos: 20,
@@ -87,6 +86,47 @@ export class ChunkTests {
     assertTrue(!collisionData.canMove);
     assertTrue(collisionData.hasCollision);
   }
+
+	testRepelVector_sameLocationCollision_towardsOldLocation() {
+    
+		this.#chunk.addEntity(1, {
+      radius: 5,
+      xPos: 20,
+      yPos: 20,
+    });
+
+    this.#chunk.addEntity(2, {
+      radius: 5,
+      xPos: 30,
+      yPos: 30,
+    });
+
+    const collisionData = this.#chunk.getCollisionData({
+			currentData:{xPos:30,yPos:30}, 
+			disabledCollisions: new Map(),
+      id: 2,
+      radius: 5,
+      xPos: 20,
+      yPos: 20,
+    });
+
+		const repelVector = collisionData.repelVector;
+
+		assertObjectHasFields(
+			repelVector,
+			["repelForceX","repelForceY"]
+		)
+
+		const {repelForceX, repelForceY} = repelVector;
+
+		assertEquals(repelForceX, repelForceY,`Invalid repel force${repelForceX}:${repelForceY}`);
+
+		assertTrue(repelForceX > 0,`Incorrect repel force ${repelForceX}`);
+		assertTrue(repelForceY > 0,`Incorrect repel force ${repelForceY}`);
+
+  }
+
+	//TODO: Add other tests for repel vector.	
 
   testEntityInsideRegularBridge_doesNotTouchEdge_noRiverCollision() {
     this.#chunk.addEntity(1, {
