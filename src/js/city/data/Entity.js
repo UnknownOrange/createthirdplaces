@@ -72,6 +72,7 @@ export class Entity {
 
         PLACE_UPDATER.update({
           displayConfig: this.#displayConfig,
+					entityType: this.#entityType,
           id: this.#id,
           xPos: this.#xPos,
           yPos: this.#yPos,
@@ -84,6 +85,12 @@ export class Entity {
         });
       }
     }, 1000 / moveUpdater.getUpdatesPerSecond());
+		
+		PLACE_UPDATER.addRunData({
+			entityType: this.#entityType,
+			id: this.#id,
+			pid: this.#runPid,
+		})
   }
 
   getId() {
@@ -112,7 +119,8 @@ export class Entity {
     }
   }
 
-	stopUpdates(){
-		clearInterval(this.#runPid);
+	getType(){
+		return this.#entityType;
 	}
+
 }

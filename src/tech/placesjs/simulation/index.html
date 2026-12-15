@@ -2,15 +2,9 @@
 <html lang="en">
   <head>
     <link rel="icon" href="data:,">
+		<link rel="stylesheet" href="/styles/tech/placesjs/simulation/index.css">
     <meta charset="UTF-8" />
-    <style>
-        body {
-					background-image:none;
-				}
-				h2 {
-            margin-top:1rem;
-        }
-    </style>
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Simulation</title>
     <script type="module">
@@ -29,18 +23,36 @@
       <h2>Simulation proof of concept</h2>
 
 			<settings-component>
-				<b>Options</b>
-				<button onClick="{updateSettings}">
-					Update settings
-				</button>	
+				<form 
+					id="settings-form"
+					onsubmit="return false"
+				>
+					<h3>Simulator options</h3>
+
+					<label for="entity-count">
+						Number of entities
+					</label>
+					<input
+						id="entity-count"
+						name="entity-count"
+						min="1"
+						max="5000"
+						type="number"
+						required
+					>
+					<button onClick="{updateSettings}">
+						Restart simulation
+					</button>
+				</form>
 			</settings-component>
 
-      <p>This is a work in progress city simulator. It will focus on public
-      spaces and improving communities through bottom-up action. Players will
-      make high-level decisions without having control over specific outcomes.</p>
-			<canvas width ="1000" height="1000" id="simulation-display">
+      			<canvas width ="1000" height="1000" id="simulation-display">
 
 			</canvas>
+			<p>This is a work in progress city simulator. It will focus on public
+      spaces and improving communities through bottom-up action. Players will
+      make high-level decisions without having control over specific outcomes.</p>
+
 
     </div>
     <div id="bot-container"></div>
