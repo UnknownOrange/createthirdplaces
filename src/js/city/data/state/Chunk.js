@@ -9,7 +9,7 @@ export class Chunk {
     this.#collisionMap.set(id, config);
   }
 
-  getCollisionData({ currentData, disabledCollisions, id, radius, xPos, yPos }) {
+  getCollisionData({ entityLocData, disabledCollisions, id, radius, xPos, yPos }) {
     const collisionData = {
       canMove: true,
       hasCollision: false,
@@ -23,12 +23,11 @@ export class Chunk {
 
     this.#collisionMap.forEach((value, key) => {
       if (key !== id) {
-        let ignoreCollision = false;
 
         //Potential collision is with a circle.
         if (value.radius) {
-          const xDist = value.xPos - xPos;
-          const yDist = value.yPos - yPos;
+          const xDist = Math.floor(value.xPos - xPos);
+          const yDist = Math.floor(value.yPos - yPos);
           const distance = Math.hypot(xDist, yDist);
 
           if (distance < radius + value.radius) {
@@ -39,10 +38,9 @@ export class Chunk {
               collisionVectors.set(value.entityType, []);
             }
 
-
-						if(currentData){
-							const repelDistX = value.xPos - currentData.xPos;
-							const repelDistY = value.yPos - currentData.yPos;
+						if(entityLocData){
+							const repelDistX = value.xPos - entityLocData.xPos;
+							const repelDistY = value.yPos - entityLocData.yPos;
 							const repelDist = Math.hypot(
 								repelDistX,
 								repelDistY
@@ -86,7 +84,6 @@ export class Chunk {
           insidePolygons.has(key)
         ) {
           collisionData.passableTypes.add(entityType);
-          collisionData.hasDeleted = true;
           collisionData.deletedType = entityType;
           collidedTypes.delete(entityType);
         }
@@ -97,7 +94,6 @@ export class Chunk {
       collidedTypes.delete(key);
       collisionData.passableTypes.add(key);
       collisionVectors.delete(key);
-      collisionData.hasDeleted = true;
     });
 
     collisionData.collidedTypes = collidedTypes;

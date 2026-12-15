@@ -61,7 +61,7 @@ export class ChunkGrid {
       for (let y = startY; y < endY; y++) {
 
         const chunkCollisionData = this.#chunkMap[x][y].getCollisionData({
-					currentData:this.#coordinateMap.get(id), 
+					entityLocData:this.#coordinateMap.get(id), 
 					disabledCollisions: disabledCollisions,
           id: id,
           radius: radius,

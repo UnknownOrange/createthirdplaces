@@ -69,7 +69,7 @@ class ChunkRepository {
       if (repelVector) {
         collisionData.repelVector.repelForceX += repelVector.repelForceX;
         collisionData.repelVector.repelForceY += repelVector.repelForceY;
-        collisionData.repelVector.isEnabled = true;
+        collisionData.repelVector.isEnabled = false;
       }
     }
 

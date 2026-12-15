@@ -22,6 +22,13 @@ import { init } from "/js/city/render/lib/CanvasRender.js";
 
 let entities = [];
 
+export function restartSimulation() {
+	/**
+		Loop through all the entities. Pause updates
+		for person entities and spawn new ones
+	**/
+}
+
 export function startSimulation() {
   const chunkGrid = new ChunkGrid({
     cellSize: CELL_SIZE,

@@ -111,4 +111,8 @@ export class Entity {
       });
     }
   }
+
+	stopUpdates(){
+		clearInterval(this.#runPid);
+	}
 }

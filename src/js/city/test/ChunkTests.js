@@ -102,7 +102,7 @@ export class ChunkTests {
     });
 
     const collisionData = this.#chunk.getCollisionData({
-			currentData:{xPos:30,yPos:30}, 
+			entityLocData:{xPos:30,yPos:30}, 
 			disabledCollisions: new Map(),
       id: 2,
       radius: 5,
