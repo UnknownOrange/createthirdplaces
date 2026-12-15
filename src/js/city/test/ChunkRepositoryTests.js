@@ -68,7 +68,6 @@ export class ChunkRepositoryTests {
 
   testNoCollision_twoChunks() {
     this.#fakeChunkGrid.getCollisionData = () => {
-      console.log("Hi");
       return [
         {
           canMove: true,
