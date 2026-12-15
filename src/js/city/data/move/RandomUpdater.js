@@ -150,6 +150,10 @@ class RandomUpdater {
   getUpdatesPerSecond() {
     return 20;
   }
+
+	isFinished(){
+		return false;
+	}
 }
 
 export const RANDOM_UPDATER = new RandomUpdater();

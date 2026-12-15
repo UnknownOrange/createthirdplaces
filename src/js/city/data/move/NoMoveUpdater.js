@@ -3,6 +3,9 @@ class NoMoveUpdater {
     return 1;
   }
 
+	isFinished() {
+		return false;
+	}
   update() {}
 }
 

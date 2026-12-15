@@ -69,6 +69,7 @@ export function startSimulation() {
 }
 
 function createEntities(num){
+
 	for (let i = 0; i < num; i++) {
 		const spawnLoc = spawnCollisionDetector.generateEmptyPoint({
 			height: DISPLAY_HEIGHT,
@@ -88,9 +89,7 @@ function createEntities(num){
 		} else {
 			config.color = "#800080";
 		}
-
-		entities.push(
-			new Entity({
+		const entity = new Entity({
 				collisionDetector: createCollisionService({
 					entityLocRepository: CHUNK_REPOSITORY,
 					config: { radius: 4 },
@@ -100,8 +99,10 @@ function createEntities(num){
 				errorHandler: errorHandler,
 				moveUpdater: RANDOM_UPDATER,
 				xPos: xPos,
-				yPos: yPos,
-			}),
-		);
+				yPos: yPos
+		})
+
+		//entity.addCustomAction(new BuildControl());
+		entities.push(entity);
 	}
 }

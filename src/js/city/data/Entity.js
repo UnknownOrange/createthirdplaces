@@ -14,6 +14,8 @@ export class Entity {
   static numCreated = 0;
 
   #collisionDetector;
+	#customActions;
+
   #displayConfig;
   #entityType;
   #id;
@@ -38,7 +40,8 @@ export class Entity {
     this.#id = Entity.numCreated;
     Entity.numCreated++;
 
-    this.#moveUpdater = moveUpdater;
+		this.#moveUpdater = [];
+    this.#moveUpdater.push(moveUpdater)
     this.#radius = this.#displayConfig.radius;
     this.#xPos = xPos;
     this.#yPos = yPos;
@@ -53,9 +56,19 @@ export class Entity {
       yPos: this.#yPos,
     });
 
+		this.#customActions = [];
+
     this.#runPid = setInterval(() => {
       try {
-        const newLoc = this.#moveUpdater.update({
+
+				for(let i=0;i<this.#customActions.length;i++){
+					const update = this.#customActions[i].getUpdater(this);
+					if(update){
+						this.#moveUpdater.push(update);
+					}
+				}
+				const updater = this.#moveUpdater[this.#moveUpdater.length-1];
+        const newLoc = updater.update({
           entityType: this.#entityType,
           id: this.#id,
           collisionDetector: this.#collisionDetector,
@@ -77,6 +90,11 @@ export class Entity {
           xPos: this.#xPos,
           yPos: this.#yPos,
         });
+
+				if(updater.isFinished()){
+					this.#moveUpdater.pop();		
+				}
+
       } catch (e) {
         errorHandler.handleError({
           errorData: e,
@@ -93,9 +111,14 @@ export class Entity {
 		})
   }
 
+	addCustomAction(customAction){
+		this.#customActions.push[customAction];
+	}
+
   getId() {
     return this.#id;
   }
+
   //Defaults to display config for now, since that represents the physical
   //entity.
   getBoundingPolygon() {
