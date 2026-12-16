@@ -1,11 +1,18 @@
 
 export class ConstructionUpdater {
+
+
+	#buildTime;	
 	
+	#startTime
+		
 	constructor(config){
-		//TODO: Implement.
+
+		this.#buildTime=config.buildTime;
+		this.#startTime = Date.now();
 	}
 
-	isFinished() {
-		return true;
+	isFinished() {	
+		return Date.now() < this.#startTtime + this.#buildTime
 	}
 }
