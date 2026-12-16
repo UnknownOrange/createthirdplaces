@@ -1,5 +1,11 @@
 class BuildControl {
 
+	#pathInterestService;
+
+	constructor(config){
+		this.#pathInterestService = config.pathInterestService;
+	}
+
 	/**
 		In this function, an enttity
 		will determine if something
@@ -7,20 +13,19 @@ class BuildControl {
 		return an updater to start
 		building something.
 	**/
-	getUpdater(entity){
+	getUpdater(config){
 
-		//TODO: Account for oter
-		//entities.
 
-		const pathConfig = getPathBuildCOnfig(entity);
-		if(shouldBuildPath(entity,pathConfig).buildTime){
+		const pathConfig = this.#pathInterestService.getBuildPathConfig(entity);
+		if(pathConfig.buildTime){
 			return new ConstructionUpdater();
 		}
 	}
 
-	getPathBuildConfig(entity){
-			
-		return false;
+	getPathBuildConfig(config){
+		
+		const {collisionService,entity}=config;
+
 
 /*
 			TODO
@@ -32,11 +37,6 @@ class BuildControl {
 
 		const pathData = getPathForLocation();
 	
-	}
-
-	shouldBuildRoad(config){
-		
-
 	}
 
 }

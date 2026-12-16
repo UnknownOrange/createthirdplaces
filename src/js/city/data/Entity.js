@@ -1,19 +1,19 @@
 import { DEFAULT_ENTITY } from "/js/city/data/EntityTypes.js";
 import { PLACE_UPDATER } from "../PlaceUpdater.js";
 
-class EmptyCollisionDetector {
+class EmptyCollisionService {
   hasCollision() {
     return false;
   }
   updateCollisionMap() {}
 }
 
-const emptyCollisionDetector = new EmptyCollisionDetector();
+const emptyCollisionService = new EmptyCollisionService();
 
 export class Entity {
   static numCreated = 0;
 
-  #collisionDetector;
+  #collisionService;
 	#customActions;
 
   #displayConfig;
@@ -26,7 +26,7 @@ export class Entity {
   #yPos;
 
   constructor({
-    collisionDetector,
+    collisionService,
     displayConfig,
     entityType,
     errorHandler,
@@ -46,9 +46,9 @@ export class Entity {
     this.#xPos = xPos;
     this.#yPos = yPos;
 
-    this.#collisionDetector = collisionDetector ?? emptyCollisionDetector;
+    this.#collisionService = collisionService ?? emptyCollisionService;
 
-    this.#collisionDetector.updateCollisionMap({
+    this.#collisionService.updateCollisionMap({
       entityType: this.#entityType,
       id: this.#id,
       radius: this.#radius,
@@ -62,7 +62,10 @@ export class Entity {
       try {
 
 				for(let i=0;i<this.#customActions.length;i++){
-					const update = this.#customActions[i].getUpdater(this);
+					const update = this.#customActions[i].getUpdater({
+						collisionService:collisionService,
+						entity:this
+					});
 					if(update){
 						this.#moveUpdater.push(update);
 					}
@@ -71,7 +74,7 @@ export class Entity {
         const newLoc = updater.update({
           entityType: this.#entityType,
           id: this.#id,
-          collisionDetector: this.#collisionDetector,
+          collisionService: this.#collisionService,
           radius: this.#radius,
           xPos: this.#xPos,
           yPos: this.#yPos,
@@ -92,6 +95,7 @@ export class Entity {
         });
 
 				if(updater.isFinished()){
+					updater.complete();
 					this.#moveUpdater.pop();		
 				}
 
@@ -119,6 +123,10 @@ export class Entity {
     return this.#id;
   }
 
+	deleteEntity(){
+		//TODO: Delete
+	}
+
   //Defaults to display config for now, since that represents the physical
   //entity.
   getBoundingPolygon() {
@@ -145,5 +153,4 @@ export class Entity {
 	getType(){
 		return this.#entityType;
 	}
-
 }

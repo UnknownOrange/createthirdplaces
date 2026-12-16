@@ -1,7 +1,7 @@
 
 const DEFAULT_COLOR = "gray";
 const DEFAULT_Z_INDEX = Number.MIN_INTEGER;
-export function createRoad(config){
+export function createPath(config){
 
 	const displayConfig = {
 		color:DEFAULT_COLOR,

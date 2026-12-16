@@ -67,7 +67,14 @@ export function startSimulation() {
     store: PLACE_STORE,
   });
 }
-
+export function createCustomEntity(config){
+	const entity = new Entity({
+		...config,
+		collisionService: createCollisionService({
+					entityLocRepository: CHUNK_REPOSITORY,
+		})
+	})
+}
 function createEntities(num){
 
 	for (let i = 0; i < num; i++) {
@@ -90,7 +97,7 @@ function createEntities(num){
 			config.color = "#800080";
 		}
 		const entity = new Entity({
-				collisionDetector: createCollisionService({
+				collisionService: createCollisionService({
 					entityLocRepository: CHUNK_REPOSITORY,
 					config: { radius: 4 },
 				}),
@@ -103,6 +110,8 @@ function createEntities(num){
 		})
 
 		//entity.addCustomAction(new BuildControl());
+		console.warn("Building not enabled yet");
+
 		entities.push(entity);
 	}
 }
