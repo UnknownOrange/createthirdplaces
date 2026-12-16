@@ -12,25 +12,25 @@ class BuildControl {
 		//TODO: Account for oter
 		//entities.
 
-		const roadConfig = getRoadBuildCOnfig(entity);
-		if(shouldBuildRoad(entity,roadConfig).buildTime){
+		const pathConfig = getPathBuildCOnfig(entity);
+		if(shouldBuildPath(entity,pathConfig).buildTime){
 			return new ConstructionUpdater();
 		}
 	}
 
-	getRoadBuildConfig(entity){
+	getPathBuildConfig(entity){
 			
 		return false;
 
 /*
 			TODO
 
-			-Check if any existing roads are being built in same location.
-			-Check for existing roads.
-			-If valid, get road build config and start building road.
+			-Check if any existing paths are being built in same location.
+			-Check for existing paths.
+			-If valid, get path build config and start building path.
 		*/
 
-		const roadData = getRoadForLocation();
+		const pathData = getPathForLocation();
 	
 	}
 

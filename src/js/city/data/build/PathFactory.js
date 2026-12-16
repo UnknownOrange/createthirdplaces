@@ -10,6 +10,8 @@ export function createRoad(config){
 	}
 	return new Entity({
 		displayConfig:displayConfig
-		entityType:"road"	
+		entityType:"path"	
 	})	
 }
+
+
