@@ -150,6 +150,7 @@ export class ChunkGrid {
       }
     }
 
+
     let startX = Math.max(0, Math.floor(xBoundA / this.#cellSize));
     let startY = Math.max(0, Math.floor(yBoundA / this.#cellSize));
     let endX = Math.min(Math.ceil(xBoundB / this.#cellSize), this.#numChunksX);

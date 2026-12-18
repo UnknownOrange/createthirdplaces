@@ -337,4 +337,16 @@ export class ChunkTests {
     assertTrue(collisionData.canMove, "Can move is false");
     assertTrue(collisionData.hasCollision, "No collision");
   }
+
+  testGetCollisions_onlyForOneEntityType(){
+
+  }
+
+  testWalkingPathCollision_movementIsFaster(){
+
+  }
+
+  testEntityIsAwayFromWalkingPath_movementIsFaster(){
+
+  }
 }
