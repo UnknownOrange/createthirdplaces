@@ -15,17 +15,18 @@ This repo contains a .vimrc file with some useful settings for Vim editing.
 - Shift +A: Insert at end of line
 - select -> >: Indent
 - o: Append a new line below the current one and enter insert mode.
-- O: Append a new line above the current one and center insert mode.
+- O: Append a new line above the current one and center insert mode
 
 ### Vim commands
-- vimgrep: Search: Example to search in current directory: vim /word/ \*\*/\*
-- cnext: Move to next match in search
 - bd: Close search and return to file that was last open
 - gg=G: Reformat file
+- cnext: Move to next match in search
+- retab: Convert tabs to spaces
 - tabnew: Open new tab
 - tabnext and :tabprevious: Update tab
 - t + character: Move to next occurrence of character
 - u: undo
+- vimgrep: Search: Example to search in current directory: vim /word/ \*\*/\*
 - vsp: vertical window split
 
 ### Tmux commands

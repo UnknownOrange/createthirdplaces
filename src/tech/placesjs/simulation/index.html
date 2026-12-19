@@ -2,26 +2,26 @@
 <html lang="en">
   <head>
     <link rel="icon" href="data:,">
-		<link rel="stylesheet" href="/styles/tech/placesjs/simulation/index.css">
+    <link rel="stylesheet" href="/styles/tech/placesjs/simulation/index.css">
     <meta charset="UTF-8" />
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Simulation</title>
     <script type="module">
-			import {startSimulation} from '/js/city/SimulationStarter.js';		
-			startSimulation();
-		</script> 
+      import {startSimulation} from '/js/city/SimulationStarter.js';    
+      startSimulation();
+    </script> 
   </head>
   <body>
-		{{>navbar}}
+    {{>navbar}}
     
-		<div id="container" class="container-xl section-div">
+    <div id="container" class="container-xl section-div">
       {{>places-js/simulation-navbar}}
 
 
       <canvas width ="1000" height="1000" id="simulation-display">
-			</canvas>
-			<p>This is a work in progress city simulator. It will focus on public
+      </canvas>
+      <p>This is a work in progress city simulator. It will focus on public
       spaces and improving communities through bottom-up action. Players will
       make high-level decisions without having control over specific outcomes.</p>
 
