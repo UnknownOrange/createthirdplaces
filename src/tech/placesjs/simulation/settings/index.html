@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/styles/tech/placesjs/simulation/settings/index.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings</title>
+  </head>
+  <body>
+		{{>navbar}}
+    
+		<div id="container" class="container-xl section-div">
+      {{>places-js/simulation-navbar}}
+
+				<form 
+          action="/tech/placesjs/simulation/"
+          method="get"
+				>
+					<h3>Simulator options</h3>
+
+					<label for="entity-count">
+						Number of entities
+					</label>
+					<input
+						id="entity-count"
+						name="entity-count"
+						min="1"
+						max="5000"
+						type="number"
+						required
+					>
+
+          <input 
+            id="settings-submit"
+            type="submit" 
+            value="Start simulation"
+          >
+				</form>
+
+    </div>
+    <div id="bot-container"></div>
+    {{>footer}}
+
+  </body>
+</html>

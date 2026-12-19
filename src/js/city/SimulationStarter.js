@@ -38,8 +38,9 @@ const spawnCollisionDetector = createCollisionService({
 	},
 });
 
+// Deprecated
 export function restartSimulation(count) {
-
+  console.warn("This function is deprecated");
 	PLACE_UPDATER.removeEntities((data)=>{
 		return data.entityType === "person"
 	});
@@ -55,9 +56,9 @@ export function startSimulation() {
       mapWidth: DISPLAY_WIDTH,
     }),
   );
-
-
-	createEntities(500);
+  
+  const createNum = (new URLSearchParams(window.location.search)).get("entity-count") ?? 500; 
+	createEntities(createNum);
 
   PLACE_UPDATER.start();
   init({
