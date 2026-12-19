@@ -1,11 +1,9 @@
-import {PLACE_STORE} from "/js/city/PlaceUpdater.js";
 
-class PathInterestRepository {
+export class PathInterestRepository {
 
 	#pathInterestData;
 
 	constructor(){
-		PLACE_STORE.subscribeWithCallback(this.update);
 	}
 
 	update(data){
@@ -13,10 +11,10 @@ class PathInterestRepository {
 			//TODO: Update path interest data with relevant information.
 
 				Locations with more entity traffic should get a higher score.
+				This should be called from PathInterestService.js
 
 		*/
 	}
 
 }
 
-export const PATH_INTEREST_REPOSITORY = new PathInterestRepository();

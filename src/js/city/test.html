@@ -9,12 +9,16 @@
       import { TestRunner } from "/test/lib/TestRunner.js";
       import { ChunkTests } from "/test/ChunkTests.js";
       import { ChunkRepositoryTests } from "/test/ChunkRepositoryTests.js";
-
+			import { PathInterestRepositoryTests } from "/test/PathInterestRepositoryTests.js"
       import { TestComponent } from "/test/lib/TestComponent.js";
 
       customElements.define("test-component", TestComponent);
 
-      const tests = [new ChunkTests(), new ChunkRepositoryTests()];
+      const tests = [
+				new ChunkTests(), 
+				new ChunkRepositoryTests(),
+				new PathInterestRepositoryTests(),
+			];
 
       window.addEventListener("load", () => {
         const testDOM = [];
