@@ -21,6 +21,10 @@ class ChunkRepository {
 
   getCollisionData(params) {
     const collisionData = {
+			accelerationVector: {
+				accelX: 0,
+				accelY: 0
+			},
       canMove: true,
       hasCollision: false,
       repelVector: {
@@ -71,6 +75,13 @@ class ChunkRepository {
         collisionData.repelVector.repelForceY += repelVector.repelForceY;
         collisionData.repelVector.isEnabled = false;
       }
+
+			const accelerationVector = chunkCollisionData[i].accelerationVector;
+
+			if(accelerationVector){
+				collisionData.accelerationVector.accelX += accelerationVector.accelX;
+				collisionData.accelerationVector.accelY += accelerationVector.accelY;
+			}
     }
 
     return collisionData;

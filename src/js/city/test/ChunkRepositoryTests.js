@@ -159,4 +159,42 @@ export class ChunkRepositoryTests {
     assertTrue(collisionData.canMove, "Cannot move");
     assertTrue(collisionData.hasCollision, "No collision");
   }
+
+	testCanMove_acceleration_path(){
+
+    this.#fakeChunkGrid.getCollisionData = () => {
+      return [
+        {
+					accelerationVector: {
+						accelX:20,
+						accelY: -10
+					},
+          canMove: true,
+          hasCollision: false,
+        },
+        {
+					accelerationVector: {
+						accelX: -5,
+						accelY: 30
+					},	
+          canMove: true,
+          hasCollision: false,
+        },
+      ];
+    };
+
+    const collisionData = this.#chunkRepository.getCollisionData({});
+
+    assertTrue(collisionData.canMove, "Cannot move");
+    assertTrue(!collisionData.hasCollision, "Has collision");
+
+		const acceleration = collisionData.accelerationVector;
+		const accelX = acceleration.accelX;
+		const accelY = acceleration.accelY;
+		assertEquals(accelX,15,`Incorrect accelX: ${accelX}`);
+		assertEquals(accelY,20,`Incorrect accelY: ${accelY}`);
+
+	}
+
+	//TODO:
 }

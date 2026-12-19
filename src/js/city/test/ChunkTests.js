@@ -374,7 +374,6 @@ export class ChunkTests {
     assertTrue(collisionData.canMove, "Can move is false");
     const accelA = collisionData.accelerate;
 
-    console.log(accelA);
     assertTrue(accelA.accelX > 0, `X acceleration${accelA.accelX}`);
     assertTrue(accelA.accelY === 0, `Repel force ${accelA.accelY}`);
   }
