@@ -3,8 +3,7 @@ import { CustomLoadSignal, DataStore } from "/test/lib/places-js-min.js";
 import { TestStore } from "/test/lib/TestStore.js";
 
 export class TestRunner {
-
-	static #activeTestDisplayName = "";
+  static #activeTestDisplayName = "";
   static #activeResults = new Map();
   static #activeTestName = "";
   static #activeTestId = "";
@@ -59,7 +58,9 @@ export class TestRunner {
       tests.push({
         id: testNames[i],
         testName: testNames[i],
-				displayName: TestRunner.#convertTestFunctionNameForDisplay(testNames[i]),
+        displayName: TestRunner.#convertTestFunctionNameForDisplay(
+          testNames[i],
+        ),
         testFunction: testConfig[testNames[i]].bind(testConfig),
       });
     }
@@ -85,7 +86,7 @@ export class TestRunner {
 
   static saveResultToTest(result) {
     result.id = TestRunner.#activeTestId;
-		result.testDisplayName = TestRunner.#activeTestDisplayName;
+    result.testDisplayName = TestRunner.#activeTestDisplayName;
     TestRunner.#activeResults.set(TestRunner.#activeTestName, result);
   }
 
@@ -96,7 +97,7 @@ export class TestRunner {
   #runSingleTestHelper(test) {
     TestRunner.#activeTestName = test.testName;
     TestRunner.#activeTestId = test.id;
-		TestRunner.#activeTestDisplayName = test.displayName;
+    TestRunner.#activeTestDisplayName = test.displayName;
     if (this.#testConfig.beforeEach) {
       this.#testConfig.beforeEach();
     }
@@ -173,23 +174,20 @@ export function assertEquals(first, second, message) {
   }
 }
 
-export function assertObjectHasFields(result,fields,message){
+export function assertObjectHasFields(result, fields, message) {
+  if (result === null || result === undefined) {
+    throw new Error("Invalid object");
+  }
 
-	if(result === null  || result === undefined){
-		throw new Error("Invalid object");
-	}
-
-
-	for(let i=0;i<fields.length;i++){
-
-		const field = result[fields[i]];
-		if(field === null || field === undefined){
-			throw new Error(message ?? `Missing field ${fields[i]}`);
-		}
-		TestRunner.saveResultToTest({
-			isPass:true,
-		});
-	}
+  for (let i = 0; i < fields.length; i++) {
+    const field = result[fields[i]];
+    if (field === null || field === undefined) {
+      throw new Error(message ?? `Missing field ${fields[i]}`);
+    }
+    TestRunner.saveResultToTest({
+      isPass: true,
+    });
+  }
 }
 
 export function createMock(classRef) {

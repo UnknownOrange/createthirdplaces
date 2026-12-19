@@ -1,6 +1,6 @@
 import {
   assertEquals,
-	assertObjectHasFields,
+  assertObjectHasFields,
   assertResult,
   assertTrue,
   TestRunner,
@@ -29,24 +29,36 @@ const BRIDGE_POINTS_1 = [
   },
 ];
 
-const RIVER_POINTS = [
+const LARGE_SQUARE_POINTS = [
   {
-    xPos: 10,
-    yPos: 10,
+    xPos: 0,
+    yPos: 0,
   },
   {
     xPos: 500,
-    yPos: 10,
+    yPos: 0,
   },
   {
     xPos: 500,
     yPos: 500,
   },
   {
-    xPos: 10,
+    xPos: 0,
     yPos: 500,
   },
 ];
+
+const SPEED_UP = ({
+  velocityX,
+  velocityY,
+  collisionVectorX,
+  collisionVectorY,
+}) => {
+  return {
+    accelX: velocityX * 1.1,
+    accelY: velocityY * 1.1,
+  };
+};
 
 export class ChunkTests {
   #testUpdater;
@@ -76,7 +88,7 @@ export class ChunkTests {
     });
 
     const collisionData = this.#chunk.getCollisionData({
-			disabledCollisions: new Map(),
+      disabledCollisions: new Map(),
       id: 2,
       radius: 5,
       xPos: 20,
@@ -87,9 +99,8 @@ export class ChunkTests {
     assertTrue(collisionData.hasCollision);
   }
 
-	testRepelVector_sameLocationCollision_towardsOldLocation() {
-    
-		this.#chunk.addEntity(1, {
+  testRepelVector_sameLocationCollision_towardsOldLocation() {
+    this.#chunk.addEntity(1, {
       radius: 5,
       xPos: 20,
       yPos: 20,
@@ -102,35 +113,33 @@ export class ChunkTests {
     });
 
     const collisionData = this.#chunk.getCollisionData({
-			entityLocData:{xPos:30,yPos:30}, 
-			disabledCollisions: new Map(),
+      entityLocData: { xPos: 30, yPos: 30 },
+      disabledCollisions: new Map(),
       id: 2,
       radius: 5,
       xPos: 20,
       yPos: 20,
     });
 
-		const repelVector = collisionData.repelVector;
+    const repelVector = collisionData.repelVector;
 
-		assertObjectHasFields(
-			repelVector,
-			["repelForceX","repelForceY"]
-		)
+    assertObjectHasFields(repelVector, ["repelForceX", "repelForceY"]);
 
-		const {repelForceX, repelForceY} = repelVector;
+    const { repelForceX, repelForceY } = repelVector;
 
-		assertEquals(repelForceX, repelForceY,`Invalid repel force${repelForceX}:${repelForceY}`);
+    assertEquals(
+      repelForceX,
+      repelForceY,
+      `Invalid repel force${repelForceX}:${repelForceY}`,
+    );
 
-		assertTrue(repelForceX > 0,`Incorrect repel force ${repelForceX}`);
-		assertTrue(repelForceY > 0,`Incorrect repel force ${repelForceY}`);
-
+    assertTrue(repelForceX > 0, `Incorrect repel force ${repelForceX}`);
+    assertTrue(repelForceY > 0, `Incorrect repel force ${repelForceY}`);
   }
-
-	//TODO: Add other tests for repel vector.	
 
   testEntityInsideRegularBridge_doesNotTouchEdge_noRiverCollision() {
     this.#chunk.addEntity(1, {
-      points: RIVER_POINTS,
+      points: LARGE_SQUARE_POINTS,
       xPos: 255,
       yPos: 255,
       entityType: "water",
@@ -160,7 +169,7 @@ export class ChunkTests {
 
   testEntityInsideRegularBridge_touchEdge_hasRiverCollision() {
     this.#chunk.addEntity(1, {
-      points: RIVER_POINTS,
+      points: LARGE_SQUARE_POINTS,
       xPos: 255,
       yPos: 255,
       entityType: "water",
@@ -190,7 +199,7 @@ export class ChunkTests {
 
   testEntityPartiallyOffBridgeEdge_hasRiverCollision() {
     this.#chunk.addEntity(1, {
-      points: RIVER_POINTS,
+      points: LARGE_SQUARE_POINTS,
       entityType: "water",
     });
 
@@ -254,7 +263,7 @@ export class ChunkTests {
     });
 
     this.#chunk.addEntity(2, {
-      points: RIVER_POINTS,
+      points: LARGE_SQUARE_POINTS,
       entityType: "water",
     });
 
@@ -288,7 +297,7 @@ export class ChunkTests {
     });
 
     this.#chunk.addEntity(2, {
-      points: RIVER_POINTS,
+      points: LARGE_SQUARE_POINTS,
       entityType: "water",
     });
 
@@ -322,7 +331,7 @@ export class ChunkTests {
     });
 
     this.#chunk.addEntity(2, {
-      points: RIVER_POINTS,
+      points: LARGE_SQUARE_POINTS,
       entityType: "water",
     });
 
@@ -338,15 +347,35 @@ export class ChunkTests {
     assertTrue(collisionData.hasCollision, "No collision");
   }
 
-  testGetCollisions_onlyForOneEntityType(){
+  testWalkingPathCollision_movementIsFaster() {
+    this.#chunk.addEntity(1, {
+      collisionVelocityChange: SPEED_UP,
+      entityType: "path",
+      points: LARGE_SQUARE_POINTS,
+    });
 
-  }
+    this.#chunk.addEntity(2, {
+      radius: 5,
+      xPos: 30,
+      yPos: 30,
+    });
 
-  testWalkingPathCollision_movementIsFaster(){
+    const collisionData = this.#chunk.getCollisionData({
+      entityLocData: {
+        xPos: 30,
+        yPos: 30,
+      },
+      id: 3,
+      radius: 5,
+      xPos: 40,
+      yPos: 30,
+    });
 
-  }
+    assertTrue(collisionData.canMove, "Can move is false");
+    const accelA = collisionData.accelerate;
 
-  testEntityIsAwayFromWalkingPath_movementIsFaster(){
-
+    console.log(accelA);
+    assertTrue(accelA.accelX > 0, `X acceleration${accelA.accelX}`);
+    assertTrue(accelA.accelY === 0, `Repel force ${accelA.accelY}`);
   }
 }

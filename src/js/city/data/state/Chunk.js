@@ -9,7 +9,7 @@ export class Chunk {
     this.#collisionMap.set(id, config);
   }
 
-  getCollisionData({ entityLocData, disabledCollisions, id, radius, xPos, yPos }) {
+  getCollisionData({ entityLocData, disabledCollisions=new Map(), id, radius, xPos, yPos }) {
     const collisionData = {
       canMove: true,
       hasCollision: false,
@@ -18,6 +18,7 @@ export class Chunk {
 
     const collidedTypes = new Set();
     const insidePolygons = new Set();
+    const velocityChangeCollisions = [];
 
     let collisionVectors = new Map();
 
@@ -47,10 +48,10 @@ export class Chunk {
 							);
 
 							collisionVectors.get(value.entityType).push({
-								xDist: repelDistX,
-								yDist: repelDistY,
 								distance: repelDist,
 								radius: value.radius,
+								xDist: repelDistX,
+								yDist: repelDistY,
 							});
 						}
           }
@@ -67,9 +68,25 @@ export class Chunk {
             insidePolygons.add(value.entityType);
           }
           if (containsData.contains) {
+
+
             collisionData.hasCollision = true;
-            collidedTypes.add(value.entityType);
+            //Colision is with an object that modifies velocity
+            if(value.collisionVelocityChange){
+              velocityChangeCollisions.push({
+                collisionVelocityChange:value.collisionVelocityChange,
+                config: {
+                  collisionVectorX: value.xPos - xPos,
+                  collisionVectorY: value.yPos - yPos,
+                  velocityX: xPos - entityLocData.xPos,
+                  velocityY: yPos - entityLocData.yPos
+                }
+              })
+             }else {
+              collidedTypes.add(value.entityType);
+            }
           }
+
         } else {
           console.error("Invalid collision");
         }
@@ -102,9 +119,34 @@ export class Chunk {
       collisionData.canMove = false;
       collisionData.impassableTypes = collidedTypes;
       collisionData.repelVector = this.#getRepelVector(collisionVectors);
+    } else {
+      if(velocityChangeCollisions.length > 0){
+
+        let accelX = 0;
+        let accelY = 0; 
+
+        for(let i=0;i<velocityChangeCollisions.length; i++){
+          
+          const accel = velocityChangeCollisions[i].collisionVelocityChange(
+            velocityChangeCollisions[i].config
+          )
+
+          accelX+=accel.accelX;
+          accelY+=accel.accelY; 
+        }
+
+        collisionData.accelerate = {
+          accelX,
+          accelY
+        }
+      }
     }
 
     return collisionData;
+  }
+
+  #getAccelerationVector(collisionVector){
+  
   }
 
   #getRepelVector(collisionVectors) {

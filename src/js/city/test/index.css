@@ -3,7 +3,7 @@ li h2 {
 }
 
 .btn-test-run {
-	margin-right:0.5em;
+  margin-right: 0.5em;
 }
 
 .fail::before {
