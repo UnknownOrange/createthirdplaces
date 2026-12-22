@@ -13,6 +13,7 @@ const emptyCollisionService = new EmptyCollisionService();
 export class Entity {
   static numCreated = 0;
 
+  #canMove;
   #collisionService;
 	#customActions;
 
@@ -84,6 +85,9 @@ export class Entity {
         if (newLoc) {
           this.#xPos = newLoc.xPos;
           this.#yPos = newLoc.yPos;
+          this.#canMove = true;
+        } else {
+          this.#canMove = false;
         }
 
         PLACE_UPDATER.update({
@@ -118,6 +122,10 @@ export class Entity {
 	addCustomAction(customAction){
 		this.#customActions.push[customAction];
 	}
+
+  canMove() {
+    return this.#canMove;
+  }
 
   getId() {
     return this.#id;
