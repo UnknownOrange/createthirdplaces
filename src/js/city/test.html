@@ -6,19 +6,44 @@
   <head>
     <link rel="stylesheet" href="test/index.css" />
     <script type="module">
-      import { TestRunner } from "/test/lib/TestRunner.js";
       import { ChunkTests } from "/test/ChunkTests.js";
       import { ChunkRepositoryTests } from "/test/ChunkRepositoryTests.js";
-			import { PathInterestRepositoryTests } from "/test/PathInterestRepositoryTests.js"
+      import { MainComponent } from "/test/lib/MainComponent.js";
+      import { MainStore } from "/test/lib/MainStore.js";
+      import { PathInterestRepositoryTests } from "/test/PathInterestRepositoryTests.js"
       import { TestComponent } from "/test/lib/TestComponent.js";
+      import { TestRunner} from "/test/lib/TestRunner.js";
+      import { TestStore} from "/test/lib/TestStore.js";
 
+      customElements.define("main-component",MainComponent);
       customElements.define("test-component", TestComponent);
 
-      const tests = [
+      
+      let tests = [
 				new ChunkTests(), 
 				new ChunkRepositoryTests(),
 				new PathInterestRepositoryTests(),
 			];
+
+      const params = new URLSearchParams(window.location.search)
+      const testName = params.get("test");
+
+      if(testName){
+        for(let i=0;i<tests.length;i++){
+          if(tests[i].constructor.name === testName){
+            tests = [tests[i]];
+
+            MainStore.updateStoreData({
+              mainPageLink:"visible",
+            });
+            break;
+          }
+        }
+      } else{ 
+        MainStore.updateStoreData({
+          mainPageLink:"none"
+        });
+      }
 
       window.addEventListener("load", () => {
         const testDOM = [];
@@ -29,7 +54,11 @@
 
           testDOM.push(`
             <details open>
-              <summary class="test-file-name">${test.constructor.name}</summary>
+              <summary class="test-file-name">
+                <a href="test.html?test=${test.constructor.name}">
+                  ${test.constructor.name} 
+                </a>
+              </summary>
               <test-component
                 data-store="${test.getName()}"  
               >
@@ -50,15 +79,30 @@
         }
         document.getElementById("test-results").innerHTML = testDOM.join("\n");
 
-        document.getElementById("run-all").addEventListener("click", () => {
-          TestRunner.runAllTests();
-        });
       });
     </script>
   </head>
   <body>
     <h1>Unit tests</h1>
-    <button id="run-all">Run all tests</button>
-    <div id="test-results"></div>
+    <main-component 
+      data-template
+      data-store="main-store"
+    >
+      <div>
+        <a 
+          display="{mainPageLink}"
+          href="test.html"
+        >
+          Show all tests
+        </a>
+        <br>
+        <button 
+          onClick="{run}"
+        >
+          {runButtonText}
+        </button>
+        <div id="test-results"></div>
+      </div>
+    </main-component>
   </body>
 </html>

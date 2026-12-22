@@ -1,6 +1,7 @@
 import {
   CustomLoadSignal,
   DataStore,
+  EmptyInitializer,
   ListUpdater,
 } from "/test/lib/places-js-min.js";
 
@@ -32,6 +33,7 @@ export class TestStore extends DataStore {
     return new TestStore(
       new CustomLoadSignal(loadFunction),
       testRunner.getName(),
+      new EmptyInitializer(),
       new ListUpdater(presentationSignals),
     );
   }
