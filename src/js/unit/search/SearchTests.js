@@ -6,6 +6,8 @@ import {
   TestRunner,
 } from "/test/lib/TestRunner.js";
 
+import {search} from "/search/search.js"
+
 export class SearchTests {
 
   constructor() {}
@@ -16,13 +18,57 @@ export class SearchTests {
   getName() {
     return "search-tests";
   }
-
-  testFirst(){
-    assertEquals(1,1);
+  
+  #resultUrlHas(results,str){
+    for(let i=0;i<results.length;i++){
+      if(results[i].url.includes(str)){
+        return true;
+      }
+    }
+    return false;
   }
 
-  testSecond(){
-    assertEquals(1,2);
+  #resultUrlDoesNotHave(results,str){
+    for(let i=0;i<results.length;i++){
+      if(results[i].url.includes(str)){
+        return false;
+      }
+    }
+    return true;
+  }
+
+  testSearchValidResult(){
+
+    const results = search({
+      searchText:"components"
+    });
+
+    assertTrue(results.length>0, "No results");
+    assertTrue(this.#resultUrlHas(results,"tech/placesjs"),"missing result");
+  }
+
+  testSearchInOneDirectory(){
+
+    const results = search({
+      searchText:"user",
+      directory:"tech/placesjs"
+    })
+
+    assertTrue(this.#resultUrlHas(results,"tech/placesjs"),"Missing result");
+    assertTrue(this.#resultUrlDoesNotHave(results,"events"),"Incorrect search result");
+  }
+
+  testSearch_withMultipleResults(){
+    const results = search({
+      searchText:"user"
+    })
+
+    assertTrue(this.#resultUrlHas(results,"tech/placesjs"),"Missing result");
+    assertTrue(this.#resultUrlHas(results,"events"),"Missing result");
+  }
+ 
+  testPagination_manyResults(){
+
   }
 
 }
