@@ -4,20 +4,13 @@
 -->
 <html>
   <head>
-    <link rel="stylesheet" href="test/index.css" />
+    <link rel="stylesheet" href="unit/index.css" />
     <script type="module">
-      import { ChunkTests } from "/test/ChunkTests.js";
-      import { ChunkRepositoryTests } from "/test/ChunkRepositoryTests.js";
-      import { MainComponent } from "/test/lib/MainComponent.js";
-      import { MainStore } from "/test/lib/MainStore.js";
-      import { PathInterestRepositoryTests } from "/test/PathInterestRepositoryTests.js"
-      import { TestComponent } from "/test/lib/TestComponent.js";
-      import { TestRunner} from "/test/lib/TestRunner.js";
-      import { TestStore} from "/test/lib/TestStore.js";
+      import { ChunkTests } from "/unit/ChunkTests.js";
+      import { ChunkRepositoryTests } from "/unit/ChunkRepositoryTests.js";
+      import { PathInterestRepositoryTests } from "/unit/PathInterestRepositoryTests.js"
 
-      customElements.define("main-component",MainComponent);
-      customElements.define("test-component", TestComponent);
-
+      import {init} from "/test/lib/Init.js"
       
       let tests = [
 				new ChunkTests(), 
@@ -25,84 +18,17 @@
 				new PathInterestRepositoryTests(),
 			];
 
-      const params = new URLSearchParams(window.location.search)
-      const testName = params.get("test");
-
-      if(testName){
-        for(let i=0;i<tests.length;i++){
-          if(tests[i].constructor.name === testName){
-            tests = [tests[i]];
-
-            MainStore.updateStoreData({
-              mainPageLink:"visible",
-            });
-            break;
-          }
-        }
-      } else{ 
-        MainStore.updateStoreData({
-          mainPageLink:"none"
-        });
-      }
-
-      window.addEventListener("load", () => {
-        const testDOM = [];
-
-        for (let i = 0; i < tests.length; i++) {
-          const test = tests[i];
-          TestRunner.createRunnerWithTests(test);
-
-          testDOM.push(`
-            <details open>
-              <summary class="test-file-name">
-                <a href="test.html?test=${test.constructor.name}">
-                  ${test.constructor.name} 
-                </a>
-              </summary>
-              <test-component
-                data-store="${test.getName()}"  
-              >
-                <ul data-template="testResults">
-                  <li class={isPass}>
-                    <button class="btn-test-run"  onClick="{runTest}">
-                      Run test
-                    </button>
-                    <span class="test-title">
-                        {testDisplayName}
-                    </span>
-                    <p>{message}</p>
-                  </li>
-                </ul>
-              </test-component>
-            </details>
-          `);
-        }
-        document.getElementById("test-results").innerHTML = testDOM.join("\n");
-
+      init({
+        tests:tests
       });
+
     </script>
   </head>
   <body>
     <h1>Unit tests</h1>
-    <main-component 
-      data-template
-      data-store="main-store"
-    >
-      <div>
-        <a 
-          display="{mainPageLink}"
-          href="test.html"
-        >
-          Show all tests
-        </a>
-        <br>
-        <button 
-          onClick="{run}"
-        >
-          {runButtonText}
-        </button>
-        <div id="test-results"></div>
-      </div>
-    </main-component>
+
+    <div id="test-container">
+    </div>
+
   </body>
 </html>
