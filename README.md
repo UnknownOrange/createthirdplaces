@@ -5,6 +5,10 @@ This repo contains the UI code for createthirdplaces.org. Contributions made by 
 All code in this repo is handcrafted and the use of AI assistance is [strictly prohibited](https://codeberg.org/createthirdplaces/frontend/src/branch/main/NO_AI.md)
 
 
+# Testing notes
+
+This repo uses a submodule with a automated testing framework. To update the
+submodule run `git submodule update --remote`
 # Useful notes for development with Vim
 
 This repo contains a .vimrc file with some useful settings for Vim editing.
