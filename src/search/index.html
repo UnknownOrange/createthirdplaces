@@ -1,0 +1,37 @@
+<doctype html>
+<html lang="en">
+  <head> 
+		<meta charset="UTF-8" /> 
+		<meta name="author" content="Create Third Places"/>
+		<meta name="description" content="Create Third Places homepage"/>
+		<meta name="keywords" content="community, public, spaces"/>	
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />	
+    <link rel="stylesheet" href="/styles/sharedStyles.css" />
+    <title>Create Third Places</title>	
+    <script type="module"> 
+      import {runGlobal} from "/js/globalProd.js"
+      if(window.location.href.includes("createthirdplaces.com")){
+        window.location.href="https://createthirdplaces.org/";
+      }
+      runGlobal(); 
+    </script>
+  </head>
+  <body>
+
+		{{>navbar}}	
+		<div id="article-text" class="container-xl">
+			<h1 id="main-header">Search createthirdplaces.org</h1>
+      
+      <presentation-component>
+        <h3>Placeholder for search component</h3>
+      </presentation-component>
+
+      <presentation-component>
+        <h3>Placeholder for search results</h3>
+      </presentation-component>
+      <p>This page is under construction.</p>
+	  </div> 
+	{{>footer}}
+
+  </body>
+</html>
