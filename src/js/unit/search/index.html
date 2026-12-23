@@ -6,16 +6,12 @@
   <head>
     <link rel="stylesheet" href="../index.css" />
     <script type="module">
-      import { ChunkTests } from "./ChunkTests.js";
-      import { ChunkRepositoryTests } from "./ChunkRepositoryTests.js"
-      import { PathInterestRepositoryTests } from "./PathInterestRepositoryTests.js"
+      import { SearchTests } from "./SearchTests.js";
 
       import {init} from "/test/lib/Init.js"
       
       let tests = [
-				new ChunkTests(), 
-				new ChunkRepositoryTests(),
-				new PathInterestRepositoryTests(),
+				new SearchTests(), 
 			];
 
       init({
