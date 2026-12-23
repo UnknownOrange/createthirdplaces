@@ -1,6 +1,8 @@
 # Overview of repo
 
-This repo contains the UI code for createthirdplaces.org.
+This repo contains the UI code for createthirdplaces.org. Contributions made by humans are welcome. 
+
+All code in this repo is handcrafted and the use of AI assistance is [strictly prohibited](https://codeberg.org/createthirdplaces/frontend/src/branch/main/NO_AI.md)
 
 
 # Useful notes for development with Vim
