@@ -7,12 +7,12 @@ import {
   TestRunner,
 } from "/test/lib/TestRunner.js";
 
-import { createRotatedRectConfig } from "/render/lib/PolygonDisplayConfig.js";
-import { createChunkRepository } from "/data/state/ChunkRepository.js";
-import { ChunkFactory } from "/data/state/Chunk.js";
-import { ChunkGrid } from "/data/state/ChunkGrid.js";
+import { createRotatedRectConfig } from "/city/render/lib/PolygonDisplayConfig.js";
+import { createChunkRepository } from "/city/data/state/ChunkRepository.js";
+import { ChunkFactory } from "/city/data/state/Chunk.js";
+import { ChunkGrid } from "/city/data/state/ChunkGrid.js";
 
-import { CELL_SIZE, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "../Config.js";
+import { CELL_SIZE, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "/city/Config.js";
 
 class FakeChunkGrid {
   getCollisionData() {}

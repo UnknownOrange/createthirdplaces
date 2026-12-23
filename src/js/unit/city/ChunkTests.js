@@ -6,9 +6,9 @@ import {
   TestRunner,
 } from "/test/lib/TestRunner.js";
 
-import { createRotatedRectConfig } from "/render/lib/PolygonDisplayConfig.js";
+import { createRotatedRectConfig } from "/city/render/lib/PolygonDisplayConfig.js";
 
-import { Chunk } from "/data/state/Chunk.js";
+import { Chunk } from "/city/data/state/Chunk.js";
 
 const BRIDGE_POINTS_1 = [
   {

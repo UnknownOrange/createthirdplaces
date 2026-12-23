@@ -6,7 +6,7 @@ import {
   TestRunner,
 } from "/test/lib/TestRunner.js";
 
-import {PathInterestRepository} from "../data/state/PathInterestRepository.js"
+import {PathInterestRepository} from "/city/data/state/PathInterestRepository.js"
 export class PathInterestRepositoryTests{
 
   #pathInterestRepository
