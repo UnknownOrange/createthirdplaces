@@ -1,3 +1,0 @@
-[submodule "src/js/city/test"]
-	path = src/js/test
-	url = ../test.git

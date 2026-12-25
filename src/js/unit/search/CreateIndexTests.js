@@ -4,9 +4,9 @@ import {
   assertResult,
   assertTrue,
   TestRunner,
-} from "/test/lib/Test.js";
+} from "../../test/lib/Test.js";
 
-import {createIndex} from "/search/CreateIndex.js";
+import {createIndex} from "../../search/CreateIndex.js";
 
 export class CreateIndexTests {
 
@@ -18,10 +18,25 @@ export class CreateIndexTests {
     return "create-index-tests";
   }
   
-  testCreateIndex(){
+ async testCreateIndex(){
+  
+    const index = await createIndex(); 
 
-    const index = createIndex();
-    assertEquals(1,1,"Not Equal");
+    console.log("Checking");
+    assertTrue(index.size>0,"Index is missing data");
+   
+    let invalidWord = false;
+    index.forEach((value,key)=>{
+      for(let i=0;i<value.length;i++){
+        if(value[i].length === 0){
+          console.error("Empty word");
+          invalidWord = true;
+        }
+      }
+    });
+
+    console.log("Done");
+    assertTrue(invalidWord,"Invalid word found");
   }
 
   testFalse(){
