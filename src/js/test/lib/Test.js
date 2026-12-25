@@ -1,8 +1,6 @@
 /*
  * Don't iniitalize directly. use DataStore.createApiLoadSignal instead
  **/
-
-
 class ApiLoadAction {
   constructor(getRequestConfig) {
     this.getRequestConfig = getRequestConfig;
@@ -2192,7 +2190,7 @@ export class TestRunner {
 
   static async runAllTests() {
     for (let i = 0; i < TestRunner.#runnerList.length; i++) {
-      await TestRunner.#runnerList[i].runAllTests();
+      TestRunner.#runnerList[i].runAllTests();
     }
   }
 

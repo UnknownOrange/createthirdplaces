@@ -22,21 +22,28 @@ export class CreateIndexTests {
   
     const index = await createIndex(); 
 
-    console.log("Checking");
+    console.log(index);
     assertTrue(index.size>0,"Index is missing data");
    
     let invalidWord = false;
+    let wordCount = 0;
+    
     index.forEach((value,key)=>{
-      for(let i=0;i<value.length;i++){
-        if(value[i].length === 0){
-          console.error("Empty word");
+     
+      const wordData = value.words;
+      wordCount += wordData.length;
+      for(let i=0;i<wordData.length;i++){
+
+        if(wordData[i].length === 0){
+
+          console.error("Empty word:"+wordData[i]);
           invalidWord = true;
         }
       }
     });
 
-    console.log("Done");
-    assertTrue(invalidWord,"Invalid word found");
+    assertTrue(wordCount>0,"No words found");
+    assertTrue(!invalidWord,"Invalid word found");
   }
 
   testFalse(){
