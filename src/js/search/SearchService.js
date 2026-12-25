@@ -7,6 +7,7 @@ export class SearchService{
   }
 
   search(query){
-    return [];
+
+    return this.#searchRepository.search();
   }
 }

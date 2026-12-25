@@ -4,7 +4,7 @@ import {
   assertResult,
   assertTrue,
   TestRunner,
-} from "/test/lib/TestRunner.js";
+} from "/test/lib/Test.js";
 
 import {PathInterestRepository} from "/city/data/state/PathInterestRepository.js"
 export class PathInterestRepositoryTests{

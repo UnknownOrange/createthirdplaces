@@ -35,4 +35,4 @@ readFiles(".");
 let saveStr = `export const PAGE_LIST = ${JSON.stringify(pages)}`;
 
 console.log(saveStr);
-writeFileSync('js/unit/search/PageList.js', saveStr);
+writeFileSync('js/search/PageList.js', saveStr);

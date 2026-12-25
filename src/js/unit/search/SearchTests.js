@@ -4,7 +4,7 @@ import {
   assertResult,
   assertTrue,
   TestRunner,
-} from "/test/lib/TestRunner.js";
+} from "/test/lib/Test.js";
 
 import {SearchService} from "/search/SearchService.js";
 import {SearchRepository} from "/search/SearchRepository.js";

@@ -5,7 +5,7 @@ import {
   createMock,
   observeCalls,
   TestRunner,
-} from "/test/lib/TestRunner.js";
+} from "/test/lib/Test.js";
 
 import { createRotatedRectConfig } from "/city/render/lib/PolygonDisplayConfig.js";
 import { createChunkRepository } from "/city/data/state/ChunkRepository.js";
