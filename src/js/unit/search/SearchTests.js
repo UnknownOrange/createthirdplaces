@@ -6,19 +6,55 @@ import {
   TestRunner,
 } from "/test/lib/TestRunner.js";
 
-import {search} from "/search/search.js"
+import {SearchService} from "/search/SearchService.js";
+import {SearchRepository} from "/search/SearchRepository.js";
 
 export class SearchTests {
 
-  constructor() {}
-
-  beforeEach() {
+  #searchService;
+  
+  constructor() {
+    this.#searchService = new SearchService(new SearchRepository());
   }
-
   getName() {
     return "search-tests";
   }
-  
+ 
+  testSearchValidResult(){
+
+    const results = this.#searchService.search({
+      searchText:"components"
+    });
+
+    assertTrue(results.length>0, "No results");
+    assertTrue(this.#resultUrlHas(results,"tech/placesjs"),"missing result");
+  }
+
+  testSearchInOneDirectory(){
+
+    const results = this.#searchService.search({
+      searchText:"user",
+      directory:"tech/placesjs"
+    })
+
+    assertTrue(this.#resultUrlHas(results,"tech/placesjs"),"Missing result");
+    assertTrue(this.#resultUrlDoesNotHave(results,"events"),"Incorrect search result");
+  }
+
+  testSearch_withMultipleResults(){
+    const results = this.#searchService.search({
+      searchText:"user"
+    })
+
+    assertTrue(this.#resultUrlHas(results,"tech/placesjs"),"Missing result");
+    assertTrue(this.#resultUrlHas(results,"events"),"Missing result");
+  }
+ 
+  testPagination_manyResults(){
+
+  }
+
+ 
   #resultUrlHas(results,str){
     for(let i=0;i<results.length;i++){
       if(results[i].url.includes(str)){
@@ -35,40 +71,6 @@ export class SearchTests {
       }
     }
     return true;
-  }
-
-  testSearchValidResult(){
-
-    const results = search({
-      searchText:"components"
-    });
-
-    assertTrue(results.length>0, "No results");
-    assertTrue(this.#resultUrlHas(results,"tech/placesjs"),"missing result");
-  }
-
-  testSearchInOneDirectory(){
-
-    const results = search({
-      searchText:"user",
-      directory:"tech/placesjs"
-    })
-
-    assertTrue(this.#resultUrlHas(results,"tech/placesjs"),"Missing result");
-    assertTrue(this.#resultUrlDoesNotHave(results,"events"),"Incorrect search result");
-  }
-
-  testSearch_withMultipleResults(){
-    const results = search({
-      searchText:"user"
-    })
-
-    assertTrue(this.#resultUrlHas(results,"tech/placesjs"),"Missing result");
-    assertTrue(this.#resultUrlHas(results,"events"),"Missing result");
-  }
- 
-  testPagination_manyResults(){
-
   }
 
 }
