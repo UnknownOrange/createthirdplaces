@@ -9,7 +9,12 @@
     <link rel="stylesheet" href="/styles/sharedStyles.css" />
     <title>Create Third Places</title>	
     <script type="module"> 
+      import {PresentationComponent} from "/js/shared/lib/places-js-v0-1-2.js";
+      import {SearchFormComponent} from "/js/search/SearchFormComponent.js"
       import {runGlobal} from "/js/globalProd.js"
+
+      customElements.define("presentation-component",PresentationComponent);
+      customElements.define("search-form-component",SearchFormComponent);
       if(window.location.href.includes("createthirdplaces.com")){
         window.location.href="https://createthirdplaces.org/";
       }
@@ -24,16 +29,32 @@
       
       <p>This page is under construction.</p>
 
-      <presentation-component>
-        <input
-          placeholder="Enter search term"
-        >
-        </input>
-        <button class="btn-secondary">Search</button>
-      </presentation-component>
+      <search-form-component>
+        <form onsubmit="return false">
+          <input
+            id = "search-input"
+            placeholder="Enter search term"
+          >
+          </input>
+          <button 
+            class="btn-secondary"
+            onclick="{searchSite}"
+          >
+            Search
+          </button>
+        </form>
+      </search-form-component>
 
-      <presentation-component>
-        <h2>Search results</h2>
+      <presentation-component
+        data-store="search-result-store"
+        data-template
+      >
+        <div>
+          <h2>Search results</h2>
+          <ul>
+            <li><a href="{url}">{name}</a></li>
+          </ul>
+        </div>
       </presentation-component>
 	  </div> 
 	{{>footer}}
