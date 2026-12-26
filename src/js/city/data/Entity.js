@@ -1,19 +1,22 @@
 import { DEFAULT_ENTITY } from "/js/city/data/EntityTypes.js";
 import { PLACE_UPDATER } from "../PlaceUpdater.js";
 
-class EmptyCollisionDetector {
+class EmptyCollisionService {
   hasCollision() {
     return false;
   }
   updateCollisionMap() {}
 }
 
-const emptyCollisionDetector = new EmptyCollisionDetector();
+const emptyCollisionService = new EmptyCollisionService();
 
 export class Entity {
   static numCreated = 0;
 
-  #collisionDetector;
+  #canMove;
+  #collisionService;
+	#customActions;
+
   #displayConfig;
   #entityType;
   #id;
@@ -24,7 +27,7 @@ export class Entity {
   #yPos;
 
   constructor({
-    collisionDetector,
+    collisionService,
     displayConfig,
     entityType,
     errorHandler,
@@ -38,14 +41,15 @@ export class Entity {
     this.#id = Entity.numCreated;
     Entity.numCreated++;
 
-    this.#moveUpdater = moveUpdater;
+		this.#moveUpdater = [];
+    this.#moveUpdater.push(moveUpdater)
     this.#radius = this.#displayConfig.radius;
     this.#xPos = xPos;
     this.#yPos = yPos;
 
-    this.#collisionDetector = collisionDetector ?? emptyCollisionDetector;
+    this.#collisionService = collisionService ?? emptyCollisionService;
 
-    this.#collisionDetector.updateCollisionMap({
+    this.#collisionService.updateCollisionMap({
       entityType: this.#entityType,
       id: this.#id,
       radius: this.#radius,
@@ -53,12 +57,25 @@ export class Entity {
       yPos: this.#yPos,
     });
 
+		this.#customActions = [];
+
     this.#runPid = setInterval(() => {
       try {
-        const newLoc = this.#moveUpdater.update({
+
+				for(let i=0;i<this.#customActions.length;i++){
+					const update = this.#customActions[i].getUpdater({
+						collisionService:collisionService,
+						entity:this
+					});
+					if(update){
+						this.#moveUpdater.push(update);
+					}
+				}
+				const updater = this.#moveUpdater[this.#moveUpdater.length-1];
+        const newLoc = updater.update({
           entityType: this.#entityType,
           id: this.#id,
-          collisionDetector: this.#collisionDetector,
+          collisionService: this.#collisionService,
           radius: this.#radius,
           xPos: this.#xPos,
           yPos: this.#yPos,
@@ -68,14 +85,24 @@ export class Entity {
         if (newLoc) {
           this.#xPos = newLoc.xPos;
           this.#yPos = newLoc.yPos;
+          this.#canMove = true;
+        } else {
+          this.#canMove = false;
         }
 
         PLACE_UPDATER.update({
           displayConfig: this.#displayConfig,
+					entityType: this.#entityType,
           id: this.#id,
           xPos: this.#xPos,
           yPos: this.#yPos,
         });
+
+				if(updater.isFinished()){
+					updater.complete();
+					this.#moveUpdater.pop();		
+				}
+
       } catch (e) {
         errorHandler.handleError({
           errorData: e,
@@ -84,11 +111,30 @@ export class Entity {
         });
       }
     }, 1000 / moveUpdater.getUpdatesPerSecond());
+		
+		PLACE_UPDATER.addRunData({
+			entityType: this.#entityType,
+			id: this.#id,
+			pid: this.#runPid,
+		})
+  }
+
+	addCustomAction(customAction){
+		this.#customActions.push[customAction];
+	}
+
+  canMove() {
+    return this.#canMove;
   }
 
   getId() {
     return this.#id;
   }
+
+	deleteEntity(){
+		//TODO: Delete
+	}
+
   //Defaults to display config for now, since that represents the physical
   //entity.
   getBoundingPolygon() {
@@ -111,4 +157,8 @@ export class Entity {
       });
     }
   }
+
+	getType(){
+		return this.#entityType;
+	}
 }

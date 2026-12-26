@@ -132,7 +132,7 @@ export function createRiver({ chunkRepository, mapHeight, mapWidth }) {
       displayConfig.color = "#68A0B0";
       displayConfig.zIndex = BACKGROUND_Z_INDEX;
       const riverEntity = new Entity({
-        collisionDetector: createCollisionService({
+        collisionService: createCollisionService({
           entityLocRepository: chunkRepository,
           config: {
             radius: RIVER_CELL_SIZE,

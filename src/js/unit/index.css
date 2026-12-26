@@ -2,10 +2,8 @@ li h2 {
   display: inline-block;
 }
 
-.success::before {
-  content: "Pass: ";
-  color: green;
-  font-weight: 600;
+.btn-test-run {
+  margin-right: 0.5em;
 }
 
 .fail::before {
@@ -13,6 +11,12 @@ li h2 {
   color: red;
   font-weight: 600;
   font-size: 2rem;
+}
+
+.success::before {
+  content: "Pass: ";
+  color: green;
+  font-weight: 600;
 }
 
 .test-file-name {

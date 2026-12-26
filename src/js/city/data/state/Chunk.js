@@ -9,7 +9,7 @@ export class Chunk {
     this.#collisionMap.set(id, config);
   }
 
-  getCollisionData({ disabledCollisions, id, radius, xPos, yPos }) {
+  getCollisionData({ entityLocData, disabledCollisions=new Map(), id, radius, xPos, yPos }) {
     const collisionData = {
       canMove: true,
       hasCollision: false,
@@ -18,17 +18,17 @@ export class Chunk {
 
     const collidedTypes = new Set();
     const insidePolygons = new Set();
+    const velocityChangeCollisions = [];
 
     let collisionVectors = new Map();
 
     this.#collisionMap.forEach((value, key) => {
       if (key !== id) {
-        let ignoreCollision = false;
 
         //Potential collision is with a circle.
         if (value.radius) {
-          const xDist = value.xPos - xPos;
-          const yDist = value.yPos - yPos;
+          const xDist = Math.floor(value.xPos - xPos);
+          const yDist = Math.floor(value.yPos - yPos);
           const distance = Math.hypot(xDist, yDist);
 
           if (distance < radius + value.radius) {
@@ -39,12 +39,21 @@ export class Chunk {
               collisionVectors.set(value.entityType, []);
             }
 
-            collisionVectors.get(value.entityType).push({
-              xDist: xDist,
-              yDist: yDist,
-              distance: distance,
-              radius: value.radius,
-            });
+						if(entityLocData){
+							const repelDistX = value.xPos - entityLocData.xPos;
+							const repelDistY = value.yPos - entityLocData.yPos;
+							const repelDist = Math.hypot(
+								repelDistX,
+								repelDistY
+							);
+
+							collisionVectors.get(value.entityType).push({
+								distance: repelDist,
+								radius: value.radius,
+								xDist: repelDistX,
+								yDist: repelDistY,
+							});
+						}
           }
         } else if (value.points) {
           //Potential collision is with a polygon
@@ -59,9 +68,25 @@ export class Chunk {
             insidePolygons.add(value.entityType);
           }
           if (containsData.contains) {
+
+
             collisionData.hasCollision = true;
-            collidedTypes.add(value.entityType);
+            //Colision is with an object that modifies velocity
+            if(value.collisionVelocityChange){
+              velocityChangeCollisions.push({
+                collisionVelocityChange:value.collisionVelocityChange,
+                config: {
+                  collisionVectorX: value.xPos - xPos,
+                  collisionVectorY: value.yPos - yPos,
+                  velocityX: xPos - entityLocData.xPos,
+                  velocityY: yPos - entityLocData.yPos
+                }
+              })
+             }else {
+              collidedTypes.add(value.entityType);
+            }
           }
+
         } else {
           console.error("Invalid collision");
         }
@@ -76,7 +101,6 @@ export class Chunk {
           insidePolygons.has(key)
         ) {
           collisionData.passableTypes.add(entityType);
-          collisionData.hasDeleted = true;
           collisionData.deletedType = entityType;
           collidedTypes.delete(entityType);
         }
@@ -87,7 +111,6 @@ export class Chunk {
       collidedTypes.delete(key);
       collisionData.passableTypes.add(key);
       collisionVectors.delete(key);
-      collisionData.hasDeleted = true;
     });
 
     collisionData.collidedTypes = collidedTypes;
@@ -96,9 +119,34 @@ export class Chunk {
       collisionData.canMove = false;
       collisionData.impassableTypes = collidedTypes;
       collisionData.repelVector = this.#getRepelVector(collisionVectors);
+    } else {
+      if(velocityChangeCollisions.length > 0){
+
+        let accelX = 0;
+        let accelY = 0; 
+
+        for(let i=0;i<velocityChangeCollisions.length; i++){
+          
+          const accel = velocityChangeCollisions[i].collisionVelocityChange(
+            velocityChangeCollisions[i].config
+          )
+
+          accelX+=accel.accelX;
+          accelY+=accel.accelY; 
+        }
+
+        collisionData.accelerate = {
+          accelX,
+          accelY
+        }
+      }
     }
 
     return collisionData;
+  }
+
+  #getAccelerationVector(collisionVector){
+  
   }
 
   #getRepelVector(collisionVectors) {
@@ -113,9 +161,6 @@ export class Chunk {
       }
     });
 
-    //Add a random factor
-    repelForceX += Math.random() - 0.5;
-    repelForceY += Math.random() - 0.5;
     return { repelForceX, repelForceY };
   }
 

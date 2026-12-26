@@ -22,66 +22,43 @@ import { init } from "/js/city/render/lib/CanvasRender.js";
 
 let entities = [];
 
+const chunkGrid = new ChunkGrid({
+	cellSize: CELL_SIZE,
+	chunkFactory: new ChunkFactory(),
+	displayHeight: DISPLAY_HEIGHT,
+	displayWidth: DISPLAY_WIDTH,
+});
+
+const CHUNK_REPOSITORY = createChunkRepository(chunkGrid);
+
+const spawnCollisionDetector = createCollisionService({
+	entityLocRepository: CHUNK_REPOSITORY,
+	config: {
+		radius: 3,
+	},
+});
+
+// Deprecated
+export function restartSimulation(count) {
+  console.warn("This function is deprecated");
+	PLACE_UPDATER.removeEntities((data)=>{
+		return data.entityType === "person"
+	});
+
+	createEntities(count);
+}
+
 export function startSimulation() {
-  const chunkGrid = new ChunkGrid({
-    cellSize: CELL_SIZE,
-    chunkFactory: new ChunkFactory(),
-    displayHeight: DISPLAY_HEIGHT,
-    displayWidth: DISPLAY_WIDTH,
-  });
-
-  const CHUNK_REPOSITORY = createChunkRepository(chunkGrid);
-
-  entities.concat(
+   entities.concat(
     createRiver({
       chunkRepository: CHUNK_REPOSITORY,
       mapHeight: DISPLAY_HEIGHT,
       mapWidth: DISPLAY_WIDTH,
     }),
   );
-
-  const spawnCollisionDetector = createCollisionService({
-    entityLocRepository: CHUNK_REPOSITORY,
-    config: {
-      radius: 3,
-    },
-  });
-
-  for (let i = 0; i < 500; i++) {
-    const spawnLoc = spawnCollisionDetector.generateEmptyPoint({
-      height: DISPLAY_HEIGHT,
-      width: DISPLAY_WIDTH,
-    });
-
-    if (!spawnLoc) {
-      continue;
-    }
-    let xPos = spawnLoc.xPos;
-    let yPos = spawnLoc.yPos;
-
-    const config = createDefaultCircleConfig();
-    const errorHandler = createLogger();
-    if (xPos > DISPLAY_WIDTH / 2) {
-      config.color = "#008000";
-    } else {
-      config.color = "#800080";
-    }
-
-    entities.push(
-      new Entity({
-        collisionDetector: createCollisionService({
-          entityLocRepository: CHUNK_REPOSITORY,
-          config: { radius: 4 },
-        }),
-        displayConfig: config,
-        entityType: PERSON_ENTITY,
-        errorHandler: errorHandler,
-        moveUpdater: RANDOM_UPDATER,
-        xPos: xPos,
-        yPos: yPos,
-      }),
-    );
-  }
+  
+  const createNum = (new URLSearchParams(window.location.search)).get("entity-count") ?? 500; 
+	createEntities(createNum);
 
   PLACE_UPDATER.start();
   init({
@@ -90,4 +67,52 @@ export function startSimulation() {
     displayWidth: DISPLAY_WIDTH,
     store: PLACE_STORE,
   });
+}
+export function createCustomEntity(config){
+	const entity = new Entity({
+		...config,
+		collisionService: createCollisionService({
+					entityLocRepository: CHUNK_REPOSITORY,
+		})
+	})
+}
+function createEntities(num){
+
+	for (let i = 0; i < num; i++) {
+		const spawnLoc = spawnCollisionDetector.generateEmptyPoint({
+			height: DISPLAY_HEIGHT,
+			width: DISPLAY_WIDTH,
+		});
+
+		if (!spawnLoc) {
+			continue;
+		}
+		let xPos = spawnLoc.xPos;
+		let yPos = spawnLoc.yPos;
+
+		const config = createDefaultCircleConfig();
+		const errorHandler = createLogger();
+		if (xPos > DISPLAY_WIDTH / 2) {
+			config.color = "#008000";
+		} else {
+			config.color = "#800080";
+		}
+		const entity = new Entity({
+				collisionService: createCollisionService({
+					entityLocRepository: CHUNK_REPOSITORY,
+					config: { radius: 4 },
+				}),
+				displayConfig: config,
+				entityType: PERSON_ENTITY,
+				errorHandler: errorHandler,
+				moveUpdater: RANDOM_UPDATER,
+				xPos: xPos,
+				yPos: yPos
+		})
+
+		//entity.addCustomAction(new BuildControl());
+		console.warn("Building not enabled yet");
+
+		entities.push(entity);
+	}
 }

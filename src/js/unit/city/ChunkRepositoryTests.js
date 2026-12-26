@@ -5,14 +5,14 @@ import {
   createMock,
   observeCalls,
   TestRunner,
-} from "/test/lib/TestRunner.js";
+} from "/test/lib/Test.js";
 
-import { createRotatedRectConfig } from "/render/lib/PolygonDisplayConfig.js";
-import { createChunkRepository } from "/data/state/ChunkRepository.js";
-import { ChunkFactory } from "/data/state/Chunk.js";
-import { ChunkGrid } from "/data/state/ChunkGrid.js";
+import { createRotatedRectConfig } from "/city/render/lib/PolygonDisplayConfig.js";
+import { createChunkRepository } from "/city/data/state/ChunkRepository.js";
+import { ChunkFactory } from "/city/data/state/Chunk.js";
+import { ChunkGrid } from "/city/data/state/ChunkGrid.js";
 
-import { CELL_SIZE, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "../Config.js";
+import { CELL_SIZE, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "/city/Config.js";
 
 class FakeChunkGrid {
   getCollisionData() {}
@@ -68,7 +68,6 @@ export class ChunkRepositoryTests {
 
   testNoCollision_twoChunks() {
     this.#fakeChunkGrid.getCollisionData = () => {
-      console.log("Hi");
       return [
         {
           canMove: true,
@@ -160,4 +159,42 @@ export class ChunkRepositoryTests {
     assertTrue(collisionData.canMove, "Cannot move");
     assertTrue(collisionData.hasCollision, "No collision");
   }
+
+	testCanMove_acceleration_path(){
+
+    this.#fakeChunkGrid.getCollisionData = () => {
+      return [
+        {
+					accelerationVector: {
+						accelX:20,
+						accelY: -10
+					},
+          canMove: true,
+          hasCollision: false,
+        },
+        {
+					accelerationVector: {
+						accelX: -5,
+						accelY: 30
+					},	
+          canMove: true,
+          hasCollision: false,
+        },
+      ];
+    };
+
+    const collisionData = this.#chunkRepository.getCollisionData({});
+
+    assertTrue(collisionData.canMove, "Cannot move");
+    assertTrue(!collisionData.hasCollision, "Has collision");
+
+		const acceleration = collisionData.accelerationVector;
+		const accelX = acceleration.accelX;
+		const accelY = acceleration.accelY;
+		assertEquals(accelX,15,`Incorrect accelX: ${accelX}`);
+		assertEquals(accelY,20,`Incorrect accelY: ${accelY}`);
+
+	}
+
+	//TODO:
 }

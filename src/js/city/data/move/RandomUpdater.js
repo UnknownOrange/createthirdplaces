@@ -6,7 +6,7 @@ class RandomUpdater {
   static velocityX = new Map();
   static velocityY = new Map();
 
-  update({ xPos, yPos, id, collisionDetector, radius, entityType }) {
+  update({ xPos, yPos, id, collisionService, radius, entityType }) {
     if (!RandomUpdater.velocityX.has(id)) {
       RandomUpdater.velocityX.set(id, Math.random() * 20 - 10);
       RandomUpdater.velocityY.set(id, Math.random() * 20 - 10);
@@ -67,7 +67,7 @@ class RandomUpdater {
       yPos: newY,
     };
 
-    const collisionData = collisionDetector.getCollisionData(collisionConfig);
+    const collisionData = collisionService.getCollisionData(collisionConfig);
 
     let moveAngle = Math.atan(velocityX / Math.abs(velocityY));
     const speed = Math.hypot(velocityX, velocityY);
@@ -103,7 +103,7 @@ class RandomUpdater {
 
           collisionConfig.xPos = xPos + updatedVelocityX;
           collisionConfig.yPos = yPos + updatedVelocityY;
-          collisionDetector.updateCollisionMap(collisionConfig);
+          collisionService.updateCollisionMap(collisionConfig);
 
           return {
             xPos: collisionConfig.xPos,
@@ -113,7 +113,7 @@ class RandomUpdater {
       }
 
       if (validDirection) {
-        collisionDetector.updateCollisionMap(collisionConfig);
+        collisionService.updateCollisionMap(collisionConfig);
 
         return {
           xPos: newX,
@@ -150,6 +150,10 @@ class RandomUpdater {
   getUpdatesPerSecond() {
     return 20;
   }
+
+	isFinished(){
+		return false;
+	}
 }
 
 export const RANDOM_UPDATER = new RandomUpdater();

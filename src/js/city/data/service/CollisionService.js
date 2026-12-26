@@ -25,12 +25,14 @@ class CollisionService {
           yPos: y,
         }).hasCollision
       )
-        return { xPos: x, yPos: y };
+      return { xPos: x, yPos: y };
     }
   }
 
   getCollisionData({ id, xPos, yPos }) {
     const radius = this.#config.radius;
+
+		//console.log("Id:"+id);
     return this.#entityLocRepository.getCollisionData({
       xPos,
       yPos,

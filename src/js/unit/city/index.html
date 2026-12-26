@@ -1,0 +1,34 @@
+<!--
+	Page for unit tests.
+	It can be started by running npx http-server .
+-->
+<html>
+  <head>
+    <link rel="stylesheet" href="../index.css" />
+    <script type="module">
+      import { ChunkTests } from "./ChunkTests.js";
+      import { ChunkRepositoryTests } from "./ChunkRepositoryTests.js"
+      import { PathInterestRepositoryTests } from "./PathInterestRepositoryTests.js"
+
+      import {init} from "/test/lib/Test.js"
+      
+      let tests = [
+				new ChunkTests(), 
+				new ChunkRepositoryTests(),
+				new PathInterestRepositoryTests(),
+			];
+
+      init({
+        tests:tests
+      });
+
+    </script>
+  </head>
+  <body>
+    <h1>Unit tests</h1>
+
+    <div id="test-container">
+    </div>
+
+  </body>
+</html>

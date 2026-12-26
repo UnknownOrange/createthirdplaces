@@ -1,0 +1,19 @@
+body {
+	background-image: none;
+}
+
+h2 {
+	margin-top:1rem	margin-top:1rem;;
+}
+
+#entity-count {
+	width:5rem;
+}
+
+#settings-form {
+	margin-bottom: 0.5rem;
+}
+
+#settings-submit {
+  width:9rem;
+}

@@ -3,11 +3,41 @@ import { DataStore } from "/js/shared/lib/places-js-v0-1-2.js";
 import { FRAMES_PER_SECOND } from "./Config";
 
 class PlaceUpdater {
-  #updates;
+  
+	#runData;
+	#updates;
 
   constructor() {
+		this.#runData = new Map();
     this.#updates = new Map();
   }
+
+	addRunData(config){
+		this.#runData.set(config.id,{
+			entityType:config.entityType,
+			pid:config.pid
+		});
+	}
+
+	/*
+		Remove entities according to a filter function. If the
+		function returns true, then the entity will be removed.
+	*/
+	removeEntities(filterFn){
+		const newRunData = new Map();
+
+		this.#runData.forEach((data,id)=>{
+			if(!filterFn(data)){
+				newRunData.set(id,data)
+			} else {
+				clearInterval(data.pid);
+				this.#updates.delete(id);
+			}
+		});
+
+		this.#runData = newRunData;
+	}
+
 
   start() {
     setInterval(() => {
@@ -30,6 +60,8 @@ class PlaceUpdater {
     //be used.
     this.#updates.set(itemConfig.id, itemConfig);
   }
+
+
 }
 
 /* Debouncing for updates
