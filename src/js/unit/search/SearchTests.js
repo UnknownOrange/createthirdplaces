@@ -16,6 +16,7 @@ export class SearchTests {
   constructor() {
     this.#searchService = new SearchService(new SearchRepository());
   }
+
   getName() {
     return "search-tests";
   }
@@ -41,6 +42,17 @@ export class SearchTests {
     assertTrue(this.#resultUrlDoesNotHave(results,"events"),"Incorrect search result");
   }
 
+  testSearchMultipleWords_allPresentInSearchResult(){ 
+    const results = this.#searchService.search({
+      searchText:"chess third place",
+    })   
+
+    assertEquals(results.length,3,"Results:"+JSON.stringify(results));
+    assertTrue(this.#resultUrlHas(results,"about.html"),"missing result");
+    assertTrue(this.#resultUrlHas(results,"localAdvocacyAndThirdPlaces.html"),"missing result");
+    assertTrue(this.#resultUrlHas(results,"decentralizedEventHosting.html"),"missing result");
+  }
+
   testSearch_withMultipleResults(){
     const results = this.#searchService.search({
       searchText:"user"
@@ -49,11 +61,6 @@ export class SearchTests {
     assertTrue(this.#resultUrlHas(results,"tech/placesjs"),"Missing result");
     assertTrue(this.#resultUrlHas(results,"events"),"Missing result");
   }
- 
-  testPagination_manyResults(){
-
-  }
-
  
   #resultUrlHas(results,str){
     for(let i=0;i<results.length;i++){

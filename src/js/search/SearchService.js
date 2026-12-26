@@ -6,8 +6,7 @@ export class SearchService{
     this.#searchRepository = searchRepository;
   }
 
-  search(query){
-
-    return this.#searchRepository.search();
+  search(params){
+    return this.#searchRepository.search(params);
   }
 }
