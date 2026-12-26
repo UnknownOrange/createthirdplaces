@@ -2,7 +2,7 @@ import {INDEX} from "./Index.js"
 export class SearchRepository {
   
   search(params){
-  
+
     const directory = params.directory;
     const searchWords = new Set(params.searchText.split(" "));
 
@@ -28,6 +28,7 @@ export class SearchRepository {
 
         if(matches > 0 && requiredWords.size === 0){
           results.push({
+            id: page,
             matches:matches,
             url:page
           });

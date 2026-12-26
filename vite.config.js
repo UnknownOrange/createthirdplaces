@@ -25,12 +25,9 @@ const buildConfig = {
         boardListing: resolve(__dirname, "src/dc/boardListing.html"),
 
         contribute: resolve(__dirname, "src/contribute.html"),
-        databaseDesign: resolve(__dirname, "src/tech/databaseDesign.html"),
         decentralizedEventHosting: resolve(__dirname, "src/events/decentralizedEventHosting.html"),
         eventTechOverview: resolve(__dirname, "src/events/techOverview.html"),
         
-        framework: resolve(__dirname, "src/tech/placesjs.html"),
-
         locationMapListing: resolve(__dirname, "src/locationMapListing.html"),
 
         main: resolve(__dirname, "src/index.html"),
@@ -41,13 +38,16 @@ const buildConfig = {
         recommendedBooks: resolve(__dirname,"src/recommendedBooks.html"),
         rejectedIdeas: resolve(__dirname,"src/ideas/rejectedIdeas.html"),
 
-        civicTech: resolve(__dirname, "src/tech/civicTech.html"),
+        search: resolve(__dirname,"src/search/index.html"),
         support: resolve(__dirname, "src/support.html"),
 
         techStrategy: resolve(__dirname, "src/tech/techStrategy.html"),
         toasterTrouble: resolve(__dirname, "src/toasterTrouble.html"),
         wordCardGenerator: resolve(__dirname, "src/wordCardGenerator.html"),
 
+        civicTech: resolve(__dirname, "src/tech/civicTech.html"),
+        databaseDesign: resolve(__dirname, "src/tech/databaseDesign.html"),
+        framework: resolve(__dirname, "src/tech/placesjs.html"),
         gettingStarted: resolve(__dirname, "src/tech/placesjs/gettingStarted.html"),
         goals: resolve(__dirname, "src/tech/placesjs/goals.html"),
         tips: resolve(__dirname, "src/tech/placesjs/tips.html"),

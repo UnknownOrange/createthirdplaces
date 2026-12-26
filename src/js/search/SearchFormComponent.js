@@ -19,16 +19,17 @@ export class SearchFormComponent extends StaticComponent {
     const searchSite = ()=>{
       console.log("Search?");
       
-      const searchtext = document.getElementById("search-input").value;
-
-      console.log(searchText);
+      const searchText = document.getElementById("search-input").value;
 
       const searchResults = this.#searchService.search({
         searchText:searchText
       });
       
       console.log(searchResults);
-      SEARCH_RESULT_STORE.updateStoreData(searchResults);
+      SEARCH_RESULT_STORE
+        .updateStoreData({
+          data:searchResults
+        });
     }
 
     this.setClickEvents({
