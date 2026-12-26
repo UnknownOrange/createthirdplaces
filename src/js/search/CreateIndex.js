@@ -33,8 +33,7 @@ const parseFile = (text)=>{
 }
 export async function createIndex(){
 
-
-  const indexData = new Map();
+  const indexData = {};
   for(let i=0;i<PAGE_LIST.length;i++){
     const page = PAGE_LIST[i];
     const url = `http://localhost:8080/${page}`
@@ -48,7 +47,7 @@ export async function createIndex(){
       const text = await response.text();
       const wordData = parseFile(text);
 
-      indexData.set(page,wordData);
+      indexData[page]=wordData;
 
     } catch(error){
       console.error(error.message);
@@ -56,3 +55,5 @@ export async function createIndex(){
   }
   return indexData;
 }
+
+createIndex();

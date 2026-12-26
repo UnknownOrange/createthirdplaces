@@ -21,15 +21,22 @@ export class CreateIndexTests {
  async testCreateIndex(){
   
     const index = await createIndex(); 
-
-    console.log(index);
-    assertTrue(index.size>0,"Index is missing data");
+   
+    console.log(JSON.stringify(index));
    
     let invalidWord = false;
+    let validLinks = 0;
     let wordCount = 0;
-    
-    index.forEach((value,key)=>{
-     
+   
+    const keys = Object.keys(index);
+    keys.forEach((key)=>{
+
+      const value = index[key];
+      if(key.endsWith(".html")){
+        validLinks++;
+      } else {
+        console.log("Invalid index link:"+key);
+      }
       const wordData = value.words;
       wordCount += wordData.length;
       for(let i=0;i<wordData.length;i++){
@@ -42,12 +49,21 @@ export class CreateIndexTests {
       }
     });
 
+    assertTrue(keys.length>0,"Index is missing data");
+    assertEquals(keys.length,validLinks,"Invalid links for index");
     assertTrue(wordCount>0,"No words found");
     assertTrue(!invalidWord,"Invalid word found");
-  }
 
-  testFalse(){
-    assertEquals(1,2,"Not Equal");
+    let indexContents = JSON.stringify(index);
+    indexContents = `export const INDEX=${indexContents}`
+    const blob = new Blob([JSON.stringify(index)], { type: 'text/js' });
+    
+    const url = URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    
+    a.href = url;
+    a.download = 'Index.js';  
+    a.click();
   }
-
 }
