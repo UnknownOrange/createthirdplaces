@@ -11,6 +11,10 @@ export class SearchRepository {
       const words = INDEX[page].words;
 
       let skipPage = false;
+
+      if(page.startsWith("partials")){
+        skipPage = true;
+      }
       if(directory && !page.startsWith(directory)){
         skipPage = true;
       }
